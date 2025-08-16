@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { ScheduleItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Edit, Trash2, Clock, StickyNote, User, MapPin, Info, BookOpen, ChevronDown, Hourglass, CheckCircle } from 'lucide-react';
@@ -60,6 +60,53 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   const [countdown, setCountdown] = useState('');
   const [remainingTime, setRemainingTime] = useState('');
   const [progressColor, setProgressColor] = useState('#77A1D3'); // Muted Blue for upcoming
+  const [notificationPermission, setNotificationPermission] = useState('default');
+  
+  const startingSoonNotified = useRef(false);
+  const finishedNotified = useRef(false);
+
+  useEffect(() => {
+    if ('Notification' in window) {
+      setNotificationPermission(Notification.permission);
+      if (Notification.permission === 'default') {
+        Notification.requestPermission().then(setNotificationPermission);
+      }
+    }
+  }, []);
+
+  const playSound = (type: 'start' | 'end') => {
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.05);
+
+    if (type === 'start') {
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(440, audioContext.currentTime); // A4
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.1);
+    } else {
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+      oscillator.frequency.setValueAtTime(440, audioContext.currentTime + 0.1);
+    }
+
+    oscillator.start(audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.5);
+    oscillator.stop(audioContext.currentTime + 0.5);
+  };
+
+
+  const showNotification = (title: string, body: string, type: 'start' | 'end') => {
+    if (notificationPermission === 'granted') {
+      new Notification(title, { body });
+      playSound(type);
+    }
+  };
 
   const durationMinutes = useMemo(() => differenceInMinutes(
     parse(item.endTime, 'HH:mm', new Date()),
@@ -79,6 +126,12 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
       const secondsSinceStart = differenceInSeconds(now, startTime);
       const secondsUntilEnd = differenceInSeconds(endTime, now);
 
+       // Notification logic
+      if (secondsUntilStart > 0 && secondsUntilStart <= 10 && !startingSoonNotified.current) {
+        showNotification(`${item.subject} starting soon!`, `Your session starts in 10 seconds.`, 'start');
+        startingSoonNotified.current = true;
+      }
+
       if (isFuture(startTime)) {
         setStatus('upcoming');
         setProgress(0);
@@ -86,6 +139,10 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         setRemainingTime('');
         setProgressColor('#77A1D3'); // Muted Blue
       } else if (isPast(endTime)) {
+        if (!finishedNotified.current) {
+          showNotification(`${item.subject} finished!`, `Your session has ended.`, 'end');
+          finishedNotified.current = true;
+        }
         setStatus('done');
         setProgress(100);
         setCountdown('Done');
@@ -103,7 +160,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [item.startTime, item.endTime]);
+  }, [item.startTime, item.endTime, item.subject, notificationPermission]);
 
 
   const handleEditClick = (e: React.MouseEvent) => {
