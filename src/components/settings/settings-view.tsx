@@ -1,18 +1,43 @@
+
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { ScheduleItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, Download, AlertTriangle } from 'lucide-react';
+import { Upload, Download, AlertTriangle, Bell, BellRing, BellOff } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Badge } from '../ui/badge';
+import { cn } from '@/lib/utils';
 
 export function SettingsView() {
     const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [notificationPermission, setNotificationPermission] = useState('default');
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+        if ('Notification' in window) {
+            setNotificationPermission(Notification.permission);
+        }
+    }, []);
+
+    const handleRequestPermission = () => {
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().then(permission => {
+                setNotificationPermission(permission);
+                toast({
+                    title: "Notifications Updated",
+                    description: `Permission status is now: ${permission}`
+                });
+            });
+        }
+    };
+
 
     const handleExport = () => {
         try {
@@ -79,8 +104,61 @@ export function SettingsView() {
         reader.readAsText(file);
     };
 
+    const renderPermissionStatus = () => {
+        switch (notificationPermission) {
+            case 'granted':
+                return <Badge variant="default" className="bg-green-500 hover:bg-green-500/90"><BellRing className="mr-2 h-4 w-4" /> Allowed</Badge>;
+            case 'denied':
+                return <Badge variant="destructive"><BellOff className="mr-2 h-4 w-4" /> Blocked</Badge>;
+            default:
+                return <Badge variant="secondary"><Bell className="mr-2 h-4 w-4" /> Not Set</Badge>;
+        }
+    }
+
     return (
         <div className="space-y-6 max-w-2xl mx-auto">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Notification Settings</CardTitle>
+                    <CardDescription>Manage browser notifications for your schedule alerts.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {isClient && 'Notification' in window ? (
+                        <>
+                            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                                <p className="font-medium text-sm">Notification Status</p>
+                                {renderPermissionStatus()}
+                            </div>
+                            {notificationPermission === 'default' && (
+                                <Button onClick={handleRequestPermission}>
+                                    <Bell className="mr-2 h-4 w-4"/>
+                                    Enable Notifications
+                                </Button>
+                            )}
+                            {notificationPermission === 'denied' && (
+                                <Alert>
+                                    <AlertTriangle className="h-4 w-4" />
+                                    <AlertTitle>Permissions Blocked</AlertTitle>
+                                    <AlertDescription>
+                                        You have blocked notifications. To receive alerts, you need to update your browser's site settings for this page.
+                                    </AlertDescription>
+                                </Alert>
+                            )}
+                             {notificationPermission === 'granted' && (
+                                <Alert className="border-green-500/50 text-green-700 dark:text-green-400 [&>svg]:text-green-500">
+                                    <BellRing className="h-4 w-4" />
+                                    <AlertTitle className="text-green-800 dark:text-green-500">All Set!</AlertTitle>
+                                    <AlertDescription>
+                                        You will receive notifications for your upcoming and finished schedule items.
+                                    </AlertDescription>
+                                </Alert>
+                            )}
+                        </>
+                    ) : (
+                        <p className="text-sm text-muted-foreground">Notifications are not supported in this browser.</p>
+                    )}
+                </CardContent>
+            </Card>
             <Card>
                 <CardHeader>
                     <CardTitle>Data Management</CardTitle>
