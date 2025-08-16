@@ -6,7 +6,7 @@ import type { ScheduleItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Edit, Trash2, Clock, StickyNote, User, MapPin, Info, BookOpen, ChevronDown, Hourglass, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { differenceInMinutes, parse, format, differenceInSeconds, isPast } from 'date-fns';
+import { differenceInMinutes, parse, format, differenceInSeconds, isPast, isFuture } from 'date-fns';
 
 interface ScheduleItemCardProps {
   item: ScheduleItem;
@@ -31,35 +31,106 @@ const formatCountdown = (seconds: number) => {
     return `${h}:${m}:${s}`;
 }
 
+const ProgressCircle = ({ progress, color, status, countdown }: { progress: number; color: string; status: 'upcoming' | 'in-progress' | 'done', countdown: string }) => {
+  const strokeWidth = 5;
+  const radius = 38;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+
+  const statusDisplay = () => {
+    switch(status) {
+        case 'upcoming': return <p className="font-mono font-semibold text-xs tracking-tighter">{countdown}</p>;
+        case 'in-progress': return (
+            <div className="flex items-center gap-1 font-semibold text-xs">
+                <Hourglass className="w-3.5 h-3.5"/>
+                <span>In Progress</span>
+            </div>
+        )
+        case 'done': return (
+            <div className="flex items-center gap-1 font-semibold text-xs">
+                <CheckCircle className="w-3.5 h-3.5"/>
+                <span>Done</span>
+            </div>
+        )
+    }
+  }
+
+  return (
+    <div className="relative w-24 h-24 flex items-center justify-center text-center">
+        <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 100 100">
+            {/* Background circle */}
+            <circle
+                className="text-white/20"
+                stroke="currentColor"
+                strokeWidth={strokeWidth}
+                fill="transparent"
+                r={radius}
+                cx="50"
+                cy="50"
+            />
+            {/* Progress circle */}
+            <circle
+                className="transition-all duration-500"
+                stroke={color}
+                strokeWidth={strokeWidth}
+                strokeLinecap="round"
+                fill="transparent"
+                r={radius}
+                cx="50"
+                cy="50"
+                style={{
+                    strokeDasharray: circumference,
+                    strokeDashoffset,
+                    transform: 'rotate(-90deg)',
+                    transformOrigin: '50% 50%',
+                }}
+            />
+        </svg>
+        <div className="z-10 flex flex-col items-center">
+            {statusDisplay()}
+            <p className="text-xs opacity-80 mt-1">{status === 'upcoming' ? 'Starts In' : 'Status'}</p>
+        </div>
+    </div>
+  );
+};
+
 
 export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState<'upcoming' | 'in-progress' | 'done'>('upcoming');
   const [countdown, setCountdown] = useState('');
-  const [isDone, setIsDone] = useState(false);
+  const [progressColor, setProgressColor] = useState('#77A1D3'); // Muted Blue for upcoming
 
   useEffect(() => {
-    const now = new Date();
-    // We have to set a date, so we use today. This is fine because we only care about time diffs.
-    const startTime = parse(item.startTime, 'HH:mm', now);
-    const endTime = parse(item.endTime, 'HH:mm', now);
-
-    // This is a client-side only check
-    if (isPast(endTime)) {
-        setIsDone(true);
-        setCountdown('Done');
-        return;
-    }
-
     const timer = setInterval(() => {
-        const currentTime = new Date();
-        if (isPast(endTime)) {
-            setIsDone(true);
-            setCountdown('Done');
-            clearInterval(timer);
-            return;
-        }
-        const secondsUntilStart = differenceInSeconds(startTime, currentTime);
+      const now = new Date();
+      // We have to set a date, so we use today. This is fine because we only care about time diffs.
+      const startTime = parse(item.startTime, 'HH:mm', now);
+      const endTime = parse(item.endTime, 'HH:mm', now);
+      
+      const totalDurationSecs = differenceInSeconds(endTime, startTime);
+      const secondsUntilStart = differenceInSeconds(startTime, now);
+      const secondsSinceStart = differenceInSeconds(now, startTime);
+
+      if (isFuture(startTime)) {
+        setStatus('upcoming');
+        setProgress(0);
         setCountdown(formatCountdown(secondsUntilStart));
+        setProgressColor('#77A1D3'); // Muted Blue
+      } else if (isPast(endTime)) {
+        setStatus('done');
+        setProgress(100);
+        setCountdown('Done');
+        setProgressColor('#E57373'); // Red
+        clearInterval(timer);
+      } else { // In progress
+        setStatus('in-progress');
+        const elapsedPercentage = Math.min(100, (secondsSinceStart / totalDurationSecs) * 100);
+        setProgress(elapsedPercentage);
+        setCountdown('In Progress');
+        setProgressColor('#81C784'); // Green
+      }
     }, 1000);
 
     return () => clearInterval(timer);
@@ -86,19 +157,11 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
       className="rounded-lg flex text-white shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden"
       style={{ backgroundColor: item.color }}
     >
-        <div className="p-2 w-20 flex flex-col items-center justify-center text-center bg-black bg-opacity-20 shrink-0">
+        <div className="p-2 w-28 flex flex-col items-center justify-center text-center bg-black bg-opacity-20 shrink-0">
+           <ProgressCircle progress={progress} color={progressColor} status={status} countdown={countdown} />
+           <div className="w-full h-px bg-white/30 my-1"></div>
             <p className="text-xs opacity-80">Duration</p>
-            <p className="font-bold text-base mb-1">{formatDuration(durationMinutes)}</p>
-            <div className="w-full h-px bg-white/30 my-1"></div>
-            <p className="text-xs opacity-80">Starts In</p>
-            {isDone ? (
-                 <div className="flex items-center gap-1 font-semibold text-xs">
-                    <CheckCircle className="w-3.5 h-3.5"/>
-                    <span>Done</span>
-                </div>
-            ) : (
-                <p className="font-mono font-semibold text-xs tracking-tighter">{countdown}</p>
-            )}
+            <p className="font-bold text-sm">{formatDuration(durationMinutes)}</p>
         </div>
         <div
             className="p-3 flex flex-col h-full flex-grow cursor-pointer min-w-0"
@@ -137,7 +200,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                     {item.notes && (
                     <p className="text-xs flex items-start gap-1.5 opacity-90 mt-2">
                         <StickyNote className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                        <span className="break-words">{item.notes}</span>
+                        <span className="break-words max-w-full">{item.notes}</span>
                     </p>
                     )}
                 </div>
