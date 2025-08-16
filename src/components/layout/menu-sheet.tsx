@@ -29,25 +29,25 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetContent 
         side="bottom" 
-        className="rounded-t-2xl h-auto bg-card/95 backdrop-blur-sm"
+        className="rounded-t-2xl h-[75vh] bg-card/95 backdrop-blur-sm flex flex-col"
       >
-        <SheetHeader className="text-center">
+        <SheetHeader className="text-center flex-shrink-0">
           <SheetTitle className="text-lg">Menu</SheetTitle>
         </SheetHeader>
         <div 
-            className="grid grid-cols-2 gap-3 py-4"
+            className="grid grid-cols-2 gap-3 py-4 flex-grow"
         >
           {menuItems.map((item, index) => (
-             <div key={item.href}>
+             <div key={item.href} className="flex">
                 <Button
                     variant={pathname === item.href ? 'default' : 'outline'}
                     asChild
                     onClick={() => setIsOpen(false)}
-                    className="w-full h-24"
+                    className="w-full h-full"
                 >
                     <Link href={item.href} className="flex flex-col justify-center items-center gap-2">
-                        <item.icon className="h-6 w-6" />
-                        <span className="text-sm">{item.label}</span>
+                        <item.icon className="h-8 w-8" />
+                        <span className="text-base">{item.label}</span>
                     </Link>
                 </Button>
             </div>
