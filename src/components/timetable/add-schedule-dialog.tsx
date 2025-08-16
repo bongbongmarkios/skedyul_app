@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import type { ScheduleItem } from '@/lib/types';
-import { daysOfWeek } from '@/lib/types';
+import { daysOfWeek, semesters } from '@/lib/types';
 import {
   Dialog,
   DialogContent,
@@ -39,6 +39,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 const scheduleSchema = z.object({
   subject: z.string().min(1, { message: 'Subject is required.' }),
+  details: z.string().optional(),
+  room: z.string().min(1, { message: 'Room is required.' }),
+  teacher: z.string().min(1, { message: 'Teacher is required.' }),
+  semester: z.enum(semesters, { required_error: 'Please select a semester.' }),
   day: z.enum(daysOfWeek, { required_error: 'Please select a day.' }),
   startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format.'),
   endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format.'),
@@ -77,6 +81,10 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     resolver: zodResolver(scheduleSchema),
     defaultValues: {
       subject: '',
+      details: '',
+      room: '',
+      teacher: '',
+      semester: 'First',
       day: 'Monday',
       startTime: '',
       endTime: '',
@@ -91,6 +99,10 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     } else {
       form.reset({
         subject: '',
+        details: '',
+        room: '',
+        teacher: '',
+        semester: 'First',
         day: 'Monday',
         startTime: '',
         endTime: '',
@@ -135,83 +147,147 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                     <FormField
-                    control={form.control}
-                    name="subject"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Subject</FormLabel>
-                        <FormControl>
-                            <Input placeholder="e.g. Mathematics" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
+                      control={form.control}
+                      name="subject"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Subject</FormLabel>
+                          <FormControl>
+                              <Input placeholder="e.g. Mathematics" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                     <FormField
+                      control={form.control}
+                      name="details"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Details (Optional)</FormLabel>
+                          <FormControl>
+                              <Input placeholder="e.g. Final exam" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
                     />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                          control={form.control}
+                          name="room"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Room</FormLabel>
+                              <FormControl>
+                                  <Input placeholder="e.g. Room 101" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                      />
+                      <FormField
+                          control={form.control}
+                          name="teacher"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Teacher</FormLabel>
+                              <FormControl>
+                                  <Input placeholder="e.g. Mr. Smith" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                      />
+                    </div>
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormField
-                        control={form.control}
-                        name="day"
-                        render={({ field }) => (
+                            control={form.control}
+                            name="semester"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Semester</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a semester" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {semesters.map(semester => (
+                                        <SelectItem key={semester} value={semester}>{semester}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <FormField
+                            control={form.control}
+                            name="day"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Day of Week</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a day" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {daysOfWeek.map(day => (
+                                        <SelectItem key={day} value={day}>{day}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                            control={form.control}
+                            name="startTime"
+                            render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Day of Week</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormLabel>Start Time</FormLabel>
                                 <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select a day" />
-                                </SelectTrigger>
+                                <Input type="time" {...field} />
                                 </FormControl>
-                                <SelectContent>
-                                {daysOfWeek.map(day => (
-                                    <SelectItem key={day} value={day}>{day}</SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
+                                <FormMessage />
                             </FormItem>
-                        )}
+                            )}
                         />
                         <FormField
+                            control={form.control}
+                            name="endTime"
+                            render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>End Time</FormLabel>
+                                <FormControl>
+                                <Input type="time" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                            )}
+                        />
+                    </div>
+                     <FormField
                         control={form.control}
                         name="color"
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Color</FormLabel>
                             <FormControl>
-                                <Input type="color" {...field} value={field.value ?? ''} />
+                                <Input type="color" {...field} value={field.value ?? '#000000'} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
                         )}
                         />
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                        control={form.control}
-                        name="startTime"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Start Time</FormLabel>
-                            <FormControl>
-                            <Input type="time" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="endTime"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>End Time</FormLabel>
-                            <FormControl>
-                            <Input type="time" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    </div>
                     <FormField
                     control={form.control}
                     name="notes"
