@@ -26,7 +26,6 @@ export function TimetableView() {
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ScheduleItem | null>(null);
-  const isMobile = useIsMobile();
   
   const [selectedDay, setSelectedDay] = useState<ScheduleItem['day']>(() => {
     const todayIndex = (getDay(new Date()) + 6) % 7; // Monday is 0
@@ -53,38 +52,34 @@ export function TimetableView() {
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [schedule, selectedDay]);
 
+  const dayAbbreviations = {
+    'Monday': 'Mon',
+    'Tuesday': 'Tue',
+    'Wednesday': 'Wed',
+    'Thursday': 'Thu',
+    'Friday': 'Fri',
+    'Saturday': 'Sat',
+    'Sunday': 'Sun'
+  };
+
   return (
     <div className="bg-card p-2 sm:p-4 rounded-lg shadow-sm flex flex-col h-full">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         
-        {isMobile ? (
-          <div className="w-full px-2">
-            <Select onValueChange={(value: ScheduleItem['day']) => setSelectedDay(value)} defaultValue={selectedDay}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a day" />
-              </SelectTrigger>
-              <SelectContent>
-                {daysOfWeek.map(day => (
-                  <SelectItem key={day} value={day}>{day}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 overflow-x-auto pb-2">
-              {daysOfWeek.map((day) => (
-                  <Button 
-                      key={day} 
-                      variant={selectedDay === day ? 'default' : 'outline'}
-                      onClick={() => setSelectedDay(day)}
-                      className="shrink-0"
-                  >
-                      {day}
-                  </Button>
-              ))}
-          </div>
-        )}
-
+        <div className="flex w-full items-center gap-1 sm:gap-2 overflow-x-auto pb-2">
+            {daysOfWeek.map((day) => (
+                <Button 
+                    key={day} 
+                    variant={selectedDay === day ? 'default' : 'outline'}
+                    onClick={() => setSelectedDay(day)}
+                    className="shrink-0 text-xs sm:text-sm px-2 sm:px-4"
+                >
+                    <span className="hidden sm:inline">{day}</span>
+                    <span className="inline sm:hidden">{dayAbbreviations[day]}</span>
+                </Button>
+            ))}
+        </div>
+        
         <Button onClick={handleOpenAddDialog} className="w-full sm:w-auto shrink-0">
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Item
