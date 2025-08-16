@@ -25,31 +25,6 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
 
-  const sheetVariants = {
-      hidden: { opacity: 0 },
-      visible: { 
-          opacity: 1,
-          transition: { 
-              when: "beforeChildren",
-              staggerChildren: 0.1 
-          }
-      },
-  };
-
-  const itemVariants = {
-      hidden: { opacity: 0, y: 20 },
-      visible: { 
-          opacity: 1, 
-          y: 0,
-          transition: {
-              type: 'spring',
-              stiffness: 300,
-              damping: 24,
-          }
-      }
-  };
-
-
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetContent 
@@ -59,14 +34,11 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
         <SheetHeader className="text-center">
           <SheetTitle className="text-lg">Menu</SheetTitle>
         </SheetHeader>
-        <motion.div 
+        <div 
             className="grid grid-cols-2 gap-3 py-4"
-            variants={sheetVariants}
-            initial="hidden"
-            animate={isOpen ? "visible" : "hidden"}
         >
           {menuItems.map((item, index) => (
-             <motion.div key={item.href} variants={itemVariants}>
+             <div key={item.href}>
                 <Button
                     variant={pathname === item.href ? 'default' : 'outline'}
                     asChild
@@ -78,9 +50,9 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
                         <span className="text-sm">{item.label}</span>
                     </Link>
                 </Button>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </SheetContent>
     </Sheet>
   );
