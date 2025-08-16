@@ -3,14 +3,17 @@
 
 import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
-import { User, Mail, Phone, MapPin, Camera } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { User, Mail, Phone, MapPin, Camera, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ImageCropDialog } from '@/components/profile/image-crop-dialog';
+import { cn } from '@/lib/utils';
 
 export default function ProfilePage() {
+    const router = useRouter();
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
     const [isClient, setIsClient] = useState(false);
@@ -57,9 +60,20 @@ export default function ProfilePage() {
 
     return (
         <div className="flex flex-col h-full">
-            <header className="p-4 border-b">
-                <h1 className="text-2xl font-bold font-headline">Profile</h1>
-                <p className="text-muted-foreground">Manage your profile information.</p>
+            <header className="p-4 border-b flex items-center justify-center relative">
+                <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="absolute left-2 top-1/2 -translate-y-1/2" 
+                    onClick={() => router.back()}
+                    aria-label="Go back"
+                >
+                    <ArrowLeft className="w-5 h-5" />
+                </Button>
+                <div className="text-center">
+                    <h1 className="text-xl font-bold font-headline">Profile</h1>
+                    <p className="text-sm text-muted-foreground">Manage your profile information.</p>
+                </div>
             </header>
             <main className="flex-1 overflow-auto bg-muted/40">
                 <div className="relative">
