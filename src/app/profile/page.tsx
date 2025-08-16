@@ -161,15 +161,18 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                 <div className="pt-20 px-8 pb-4 border-b">
                     <div className="flex justify-between items-center">
                         <div>
-                            <h2 className="text-3xl font-bold">{isClient ? profile.name : <Skeleton className="h-8 w-48" />}</h2>
-                            <div className="text-muted-foreground mt-1">
+                            <h2 className="text-2xl md:text-3xl font-bold">{isClient ? profile.name : <Skeleton className="h-8 w-48" />}</h2>
+                            <div className="text-muted-foreground mt-1 text-sm md:text-base">
                                 {isClient ? (
-                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                                        <div>{profile.program}</div>
+                                    <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:gap-x-4 gap-y-1">
+                                        <div className="font-medium">{profile.program}</div>
                                         <div>{profile.year} - {profile.section}</div>
                                     </div>
                                 ) : (
-                                    <Skeleton className="h-4 w-64 mt-2" />
+                                    <div className="space-y-2">
+                                        <Skeleton className="h-4 w-56" />
+                                        <Skeleton className="h-4 w-40" />
+                                    </div>
                                 )}
                             </div>
                         </div>
@@ -230,5 +233,8 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
             />
         </div>
     );
+
+    
+}
 
     
