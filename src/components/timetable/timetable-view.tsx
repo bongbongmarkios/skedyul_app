@@ -21,11 +21,16 @@ export function TimetableView() {
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ScheduleItem | null>(null);
+  const [isClient, setIsClient] = useState(false);
   
   const [selectedDay, setSelectedDay] = useLocalStorage<ScheduleItem['day']>(
     'selectedDay',
     getToday()
   );
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   const handleEdit = (item: ScheduleItem) => {
     setEditingItem(item);
@@ -56,6 +61,10 @@ export function TimetableView() {
     'Saturday': 'Sat',
     'Sunday': 'Sun'
   };
+
+  if (!isClient) {
+    return null; // or a loading skeleton
+  }
 
   return (
     <div className="bg-card p-2 sm:p-4 rounded-lg shadow-sm flex flex-col h-full relative">
