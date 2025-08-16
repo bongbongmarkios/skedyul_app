@@ -19,6 +19,7 @@ import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 export default function CalendarPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
+  // We keep the schedule state here for the "Add Event" dialog, but won't display it directly.
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
 
   const [isTaskDialogOpen, setIsTaskDialogOpen] = React.useState(false);
@@ -29,7 +30,7 @@ export default function CalendarPage() {
 
   const [isFabOpen, setIsFabOpen] = React.useState(false);
 
-  const [selectedDayItems, setSelectedDayItems] = React.useState<(TaskItem | ScheduleItem)[]>([]);
+  const [selectedDayItems, setSelectedDayItems] = React.useState<TaskItem[]>([]);
   const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
@@ -41,34 +42,16 @@ export default function CalendarPage() {
       setSelectedDayItems([]);
       return;
     }
-
+    
+    // Filter only tasks that have a due date matching the selected calendar date.
     const tasksForDay: TaskItem[] = tasks.filter(
       (task) => task.dueDate && isSameDay(parseISO(task.dueDate), date)
     );
-
-    // For the calendar view, we should only show schedule items that have a specific date.
-    // The current ScheduleItem doesn't have a date field, so we are filtering by day of the week.
-    // This is not ideal for a calendar view. We'll filter only tasks for now.
-    // A better implementation would add a `date` field to ScheduleItem for one-off events.
-    const scheduleForDay: ScheduleItem[] = schedule.filter((item) => {
-        // This logic shows recurring weekly items, which we want to avoid in this view.
-        // A proper implementation would require a 'date' field on ScheduleItem for one-off events.
-        // For now, we will only show tasks. If we want to show one-off events, we'd add them differently.
-        const dayName = daysOfWeek[(getDay(date) + 6) % 7];
-        return item.day === dayName;
-    });
-
-    const combined = [...tasksForDay, ...scheduleForDay].sort((a, b) => {
-        if ('startTime' in a && 'startTime' in b) {
-            return a.startTime.localeCompare(b.startTime);
-        }
-        if ('startTime' in a) return -1; // tasks first
-        if ('startTime' in b) return 1;
-        return 0; // Should not happen if types are correct
-    });
       
-    setSelectedDayItems(combined);
-  }, [date, tasks, schedule, isClient]);
+    // Recurring schedule items are intentionally not displayed here.
+    // This view is for date-specific items only.
+    setSelectedDayItems(tasksForDay);
+  }, [date, tasks, isClient]);
 
   const handleToggleTaskComplete = (id: string) => {
     setTasks(currentTasks => 
@@ -76,15 +59,6 @@ export default function CalendarPage() {
             task.id === id ? { ...task, completed: !task.completed } : task
         )
     );
-  };
-
-  const handleEditScheduleItem = (item: ScheduleItem) => {
-    setEditingScheduleItem(item);
-    setIsScheduleDialogOpen(true);
-  };
-
-  const handleDeleteScheduleItem = (id: string) => {
-    setSchedule(schedule.filter((item) => item.id !== id));
   };
   
   if (!isClient) {
@@ -120,7 +94,7 @@ export default function CalendarPage() {
             <Card className="flex flex-col">
                 <CardHeader>
                     <CardTitle>
-                        Tasks & Events for {date ? format(date, 'PPP') : '...'}
+                        Tasks for {date ? format(date, 'PPP') : '...'}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow overflow-hidden">
@@ -128,14 +102,10 @@ export default function CalendarPage() {
                         <div className="space-y-4 pr-6">
                         {selectedDayItems.length > 0 ? (
                             selectedDayItems.map(item =>
-                                'dueDate' in item ? ( // This is a TaskItem
-                                    <CalendarTaskItemCard key={`task-${item.id}`} task={item} onToggleComplete={handleToggleTaskComplete} />
-                                ) : ( // This is a ScheduleItem
-                                    <ScheduleItemCard key={`schedule-${item.id}`} item={item} onEdit={handleEditScheduleItem} onDelete={handleDeleteScheduleItem} />
-                                )
+                                <CalendarTaskItemCard key={`task-${item.id}`} task={item} onToggleComplete={handleToggleTaskComplete} />
                             )
                         ) : (
-                            <p className="text-sm text-muted-foreground">No tasks or events scheduled for this day.</p>
+                            <p className="text-sm text-muted-foreground">No tasks scheduled for this day.</p>
                         )}
                         </div>
                     </ScrollArea>
