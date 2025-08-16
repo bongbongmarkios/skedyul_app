@@ -9,11 +9,27 @@ import useLocalStorage from '@/hooks/use-local-storage';
 import { ScheduleItem, daysOfWeek, TaskItem } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { CalendarTaskItemCard } from '@/components/calendar/calendar-task-item-card';
+import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
+import { AddScheduleDialog } from '@/components/timetable/add-schedule-dialog';
+import { Button } from '@/components/ui/button';
+import { Plus, Calendar as CalendarIcon, ListTodo } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 
 export default function CalendarPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
-  const [selectedDayItems, setSelectedDayItems] = React.useState<TaskItem[]>([]);
+  const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
+
+  const [isTaskDialogOpen, setIsTaskDialogOpen] = React.useState(false);
+  const [editingTask, setEditingTask] = React.useState<TaskItem | null>(null);
+
+  const [isScheduleDialogOpen, setIsScheduleDialogOpen] = React.useState(false);
+  const [editingScheduleItem, setEditingScheduleItem] = React.useState<ScheduleItem | null>(null);
+
+  const [isFabOpen, setIsFabOpen] = React.useState(false);
+
+  const [selectedDayItems, setSelectedDayItems] = React.useState<(TaskItem | ScheduleItem)[]>([]);
   const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
@@ -26,12 +42,25 @@ export default function CalendarPage() {
       return;
     }
 
-    // Get tasks for the specific date
-    const tasksForDay: TaskItem[] = tasks
-      .filter((task) => task.dueDate && isSameDay(parseISO(task.dueDate), date));
+    const tasksForDay: TaskItem[] = tasks.filter(
+      (task) => task.dueDate && isSameDay(parseISO(task.dueDate), date)
+    );
+
+    const scheduleForDay: ScheduleItem[] = schedule.filter((item) => {
+        // This is a naive check. A proper implementation would handle recurring events.
+        // For now, we assume weekly recurring events and check the day of the week.
+        const dayName = daysOfWeek[(getDay(date) + 6) % 7];
+        return item.day === dayName;
+    });
+
+    const combined = [...tasksForDay, ...scheduleForDay].sort((a, b) => {
+        const timeA = 'startTime' in a ? a.startTime : '00:00';
+        const timeB = 'startTime' in b ? b.startTime : '00:00';
+        return timeA.localeCompare(timeB);
+    });
       
-    setSelectedDayItems(tasksForDay);
-  }, [date, tasks, isClient]);
+    setSelectedDayItems(combined);
+  }, [date, tasks, schedule, isClient]);
 
   const handleToggleTaskComplete = (id: string) => {
     setTasks(currentTasks => 
@@ -39,6 +68,15 @@ export default function CalendarPage() {
             task.id === id ? { ...task, completed: !task.completed } : task
         )
     );
+  };
+
+  const handleEditScheduleItem = (item: ScheduleItem) => {
+    setEditingScheduleItem(item);
+    setIsScheduleDialogOpen(true);
+  };
+
+  const handleDeleteScheduleItem = (id: string) => {
+    setSchedule(schedule.filter((item) => item.id !== id));
   };
   
   if (!isClient) {
@@ -81,9 +119,13 @@ export default function CalendarPage() {
                     <ScrollArea className="h-full">
                         <div className="space-y-4 pr-6">
                         {selectedDayItems.length > 0 ? (
-                            selectedDayItems.map(task => (
-                                <CalendarTaskItemCard key={`task-${task.id}`} task={task} onToggleComplete={handleToggleTaskComplete} />
-                            ))
+                            selectedDayItems.map(item =>
+                                'dueDate' in item ? ( // This is a TaskItem
+                                    <CalendarTaskItemCard key={`task-${item.id}`} task={item} onToggleComplete={handleToggleTaskComplete} />
+                                ) : ( // This is a ScheduleItem
+                                    <ScheduleItemCard key={`schedule-${item.id}`} item={item} onEdit={handleEditScheduleItem} onDelete={handleDeleteScheduleItem} />
+                                )
+                            )
                         ) : (
                             <p className="text-sm text-muted-foreground">No tasks or events scheduled for this day.</p>
                         )}
@@ -93,6 +135,62 @@ export default function CalendarPage() {
             </Card>
         </div>
       </main>
+
+       {/* Floating Action Button */}
+      <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-center gap-2">
+            {isFabOpen && (
+                <div className="flex flex-col items-center gap-2 transition-all duration-300">
+                    <Button
+                        onClick={() => { setIsTaskDialogOpen(true); setEditingTask(null); setIsFabOpen(false); }}
+                        className="h-12 w-12 rounded-full shadow-lg"
+                        size="icon"
+                        aria-label="Add Task"
+                        title="Add Task"
+                    >
+                        <ListTodo className="h-5 w-5" />
+                    </Button>
+                     <Button
+                        onClick={() => { setIsScheduleDialogOpen(true); setEditingScheduleItem(null); setIsFabOpen(false); }}
+                        className="h-12 w-12 rounded-full shadow-lg"
+                        size="icon"
+                        aria-label="Add Event"
+                        title="Add Event"
+                    >
+                        <CalendarIcon className="h-5 w-5" />
+                    </Button>
+                </div>
+            )}
+            <Button
+                onClick={() => setIsFabOpen(!isFabOpen)}
+                className={cn(
+                    "h-14 w-14 rounded-full shadow-lg transition-transform duration-300",
+                    isFabOpen && "rotate-45"
+                )}
+                size="icon"
+                aria-label="Toggle Add Options"
+            >
+                <Plus className="h-6 w-6" />
+            </Button>
+        </div>
+
+
+      <AddTaskDialog
+        isOpen={isTaskDialogOpen}
+        setIsOpen={setIsTaskDialogOpen}
+        tasks={tasks}
+        setTasks={setTasks}
+        editingTask={editingTask}
+        setEditingTask={setEditingTask}
+      />
+       <AddScheduleDialog
+        isOpen={isScheduleDialogOpen}
+        setIsOpen={setIsScheduleDialogOpen}
+        schedule={schedule}
+        setSchedule={setSchedule}
+        editingItem={editingScheduleItem}
+        setEditingItem={setEditingScheduleItem}
+      />
     </div>
   );
 }
+ 
