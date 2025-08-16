@@ -152,7 +152,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                     <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Event</span>
                     <Button
                         onClick={() => { setIsScheduleDialogOpen(true); setEditingScheduleItem(null); setIsFabOpen(false); }}
-                        className="h-12 w-12 rounded-full shadow-lg"
+                        className="h-12 w-12 rounded-full shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground"
                         size="icon"
                         aria-label="Add Event"
                         title="Add Event"
@@ -164,7 +164,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                     <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Reminder</span>
                     <Button
                         onClick={() => { setIsTaskDialogOpen(true); setEditingTask(null); setIsFabOpen(false); }}
-                        className="h-12 w-12 rounded-full shadow-lg"
+                        className="h-12 w-12 rounded-full shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground"
                         size="icon"
                         aria-label="Add Reminder"
                         title="Add Reminder"
@@ -176,7 +176,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
             <Button
                 onClick={() => setIsFabOpen(!isFabOpen)}
                 className={cn(
-                    "h-14 w-14 rounded-full shadow-lg transition-transform duration-300",
+                    "h-14 w-14 rounded-full shadow-lg transition-transform duration-300 bg-primary hover:bg-primary/90 text-primary-foreground",
                     isFabOpen && "rotate-45"
                 )}
                 size="icon"

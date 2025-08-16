@@ -3,7 +3,7 @@
 
 import { useRef, useState, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
-import { ScheduleItem } from '@/lib/types';
+import { ScheduleItem, TaskItem, TeacherItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -11,9 +11,17 @@ import { Upload, Download, AlertTriangle, Bell, BellRing, BellOff } from 'lucide
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from '../ui/badge';
 import { cn } from '@/lib/utils';
+import type { UserProfile } from '@/app/profile/page';
+
 
 export function SettingsView() {
     const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
+    const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
+    const [teachers, setTeachers] = useLocalStorage<TeacherItem[]>('teachers', []);
+    const [profile, setProfile] = useLocalStorage<UserProfile>('userProfile', {} as UserProfile);
+    const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
+    const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
+
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [notificationPermission, setNotificationPermission] = useState('default');
@@ -41,8 +49,16 @@ export function SettingsView() {
 
     const handleExport = () => {
         try {
+            const dataToExport = {
+                schedule,
+                tasks,
+                teachers,
+                profile,
+                profilePic,
+                coverPhoto,
+            };
             const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-                JSON.stringify(schedule, null, 2)
+                JSON.stringify(dataToExport, null, 2)
             )}`;
             const link = document.createElement('a');
             link.href = jsonString;
@@ -50,13 +66,13 @@ export function SettingsView() {
             link.click();
             toast({
                 title: 'Export Successful',
-                description: 'Your schedule has been downloaded.',
+                description: 'Your data has been downloaded.',
             });
         } catch (error) {
             toast({
                 variant: 'destructive',
                 title: 'Export Failed',
-                description: 'Could not export your schedule.',
+                description: 'Could not export your data.',
             });
         }
     };
@@ -76,23 +92,32 @@ export function SettingsView() {
                 if (typeof text !== 'string') {
                     throw new Error("File content is not valid text.");
                 }
-                const importedSchedule = JSON.parse(text);
+                const importedData = JSON.parse(text);
                 
                 // Basic validation
-                if (Array.isArray(importedSchedule)) {
-                    setSchedule(importedSchedule);
+                if (importedData && typeof importedData === 'object') {
+                    if (Array.isArray(importedData.schedule)) setSchedule(importedData.schedule);
+                    if (Array.isArray(importedData.tasks)) setTasks(importedData.tasks);
+                    if (Array.isArray(importedData.teachers)) setTeachers(importedData.teachers);
+                    if (importedData.profile) setProfile(importedData.profile);
+                    if (importedData.profilePic) setProfilePic(importedData.profilePic);
+                    if (importedData.coverPhoto) setCoverPhoto(importedData.coverPhoto);
+                    
                     toast({
                         title: 'Import Successful',
-                        description: `Your schedule has been restored with ${importedSchedule.length} items.`,
+                        description: `Your data has been restored.`,
                     });
+
+                    // Force a reload to ensure all components re-render with new data
+                    window.location.reload();
                 } else {
-                     throw new Error("Invalid schedule format.");
+                     throw new Error("Invalid backup format.");
                 }
             } catch (error) {
                  toast({
                     variant: 'destructive',
                     title: 'Import Failed',
-                    description: 'The selected file is not a valid schedule backup.',
+                    description: 'The selected file is not a valid backup file.',
                 });
             } finally {
                 // Reset file input
@@ -162,17 +187,17 @@ export function SettingsView() {
             <Card>
                 <CardHeader>
                     <CardTitle>Data Management</CardTitle>
-                    <CardDescription>Export your schedule data to a file or import it from a backup.</CardDescription>
+                    <CardDescription>Export your data to a file or import it from a backup.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex flex-col sm:flex-row gap-4">
                         <Button onClick={handleExport} className="w-full sm:w-auto">
                             <Download className="mr-2 h-4 w-4" />
-                            Export Schedule
+                            Export Data
                         </Button>
                         <Button onClick={handleImportClick} variant="outline" className="w-full sm:w-auto">
                             <Upload className="mr-2 h-4 w-4" />
-                            Import Schedule
+                            Import Data
                         </Button>
                         <input
                             type="file"
@@ -186,7 +211,7 @@ export function SettingsView() {
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle>Warning</AlertTitle>
                         <AlertDescription>
-                            Importing a file will overwrite your current schedule. Make sure to export your current data first if you want to keep it.
+                            Importing a file will overwrite your current data. Make sure to export your current data first if you want to keep it.
                         </AlertDescription>
                     </Alert>
                 </CardContent>

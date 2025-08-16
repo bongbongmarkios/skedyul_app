@@ -1,3 +1,4 @@
+
 // src/components/timetable/timetable-view.tsx
 'use client';
 
@@ -11,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { getDay } from 'date-fns';
 import { ScrollArea } from '../ui/scroll-area';
+import { Separator } from '../ui/separator';
 
 const getToday = () => {
   const todayIndex = (getDay(new Date()) + 6) % 7; // Monday is 0
@@ -68,9 +70,9 @@ export function TimetableView() {
 
   return (
     <div className="bg-card p-2 sm:p-4 rounded-lg shadow-sm flex flex-col h-full relative">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+      <div className="flex flex-col mb-4">
         
-        <div className="flex w-full items-center gap-1 sm:gap-2 overflow-x-auto pb-2">
+        <div className="flex w-full justify-center items-center gap-1 sm:gap-2 overflow-x-auto pb-2">
             {daysOfWeek.map((day) => (
                 <Button 
                     key={day} 
@@ -83,7 +85,7 @@ export function TimetableView() {
                 </Button>
             ))}
         </div>
-        
+        <Separator className="mt-2" />
       </div>
 
       <ScrollArea className="flex-1">
@@ -110,7 +112,7 @@ export function TimetableView() {
       
       <Button 
         onClick={handleOpenAddDialog} 
-        className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50"
+        className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground"
         size="icon"
         aria-label="Add schedule item"
       >
