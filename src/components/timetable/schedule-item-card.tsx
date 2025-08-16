@@ -173,7 +173,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         >
             <div className="flex-grow space-y-1">
                 <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-base truncate pr-2">{item.subject}</h3>
+                    <h3 className="font-bold text-base break-words pr-2">{item.subject}</h3>
                     <ChevronDown className={cn("w-5 h-5 shrink-0 transition-transform duration-300", isExpanded && "rotate-180")} />
                 </div>
                 <p className="text-xs flex items-center gap-1.5 opacity-90">
@@ -184,18 +184,18 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                 {isExpanded && (
                 <div className="space-y-1.5 pt-2">
                     {item.details && (
-                    <p className="text-xs flex items-center gap-1.5 opacity-90">
-                        <Info className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{item.details}</span>
+                    <p className="text-xs flex items-start gap-1.5 opacity-90">
+                        <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span className="break-words">{item.details}</span>
                     </p>
                     )}
-                    <p className="text-xs flex items-center gap-1.5 opacity-90">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{item.room}</span>
+                    <p className="text-xs flex items-start gap-1.5 opacity-90">
+                    <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span className="break-words">{item.room}</span>
                     </p>
-                    <p className="text-xs flex items-center gap-1.5 opacity-90">
-                    <User className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{item.teacher}</span>
+                    <p className="text-xs flex items-start gap-1.5 opacity-90">
+                    <User className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span className="break-words">{item.teacher}</span>
                     </p>
                     <p className="text-xs flex items-center gap-1.5 opacity-90">
                         <BookOpen className="w-3.5 h-3.5 shrink-0" />
