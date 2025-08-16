@@ -51,7 +51,7 @@ const scheduleSchema = z.object({
   notes: z.string().optional(),
   color: z.string().optional(),
   date: z.string().optional(),
-}).refine(data => data.startTime < data.endTime, {
+}).refine(data => !data.startTime || !data.endTime || data.startTime < data.endTime, {
   message: 'End time must be after start time.',
   path: ['endTime'],
 });
@@ -120,22 +120,30 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
             endTime: '',
             notes: '',
             color: '',
-            date: format(today, 'yyyy-MM-dd'),
+            date: isEventMode ? format(today, 'yyyy-MM-dd') : '',
         });
     }
-  }, [editingItem, form, isOpen, defaultDate]);
+  }, [editingItem, form, isOpen, defaultDate, isEventMode]);
 
   const onSubmit = (data: ScheduleFormValues) => {
-    const dataToSave = { ...data, day: isEventMode && data.date ? daysOfWeek[(getDay(new Date(data.date)) + 6) % 7] : data.day };
+    const dataToSave: Partial<ScheduleItem> = { ...data };
+    
+    if(isEventMode && data.date) {
+        dataToSave.day = daysOfWeek[(getDay(new Date(data.date)) + 6) % 7];
+    } else if (!isEventMode) {
+        delete dataToSave.date;
+    }
+
+
     if (editingItem) {
       const updatedSchedule = schedule.map((item) =>
-        item.id === editingItem.id ? { ...item, ...dataToSave } : item
+        item.id === editingItem.id ? { ...item, ...dataToSave } as ScheduleItem : item
       );
       setSchedule(updatedSchedule);
       toast({ title: 'Success', description: 'Schedule item updated.' });
     } else {
       const newColor = data.color || generateColor(data.subject);
-      setSchedule([...schedule, { id: uuidv4(), ...dataToSave, color: newColor }]);
+      setSchedule([...schedule, { id: uuidv4(), ...dataToSave, color: newColor } as ScheduleItem]);
       toast({ title: 'Success', description: 'Schedule item added.' });
     }
     setIsOpen(false);
@@ -266,16 +274,18 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Teacher (Optional)</FormLabel>
-                                <FormControl>
-                                    <>
-                                        <Input list="teacher-suggestions" placeholder="Select or type teacher" {...field} />
-                                        <datalist id="teacher-suggestions">
-                                            {teachers.map(teacher => (
-                                                <option key={teacher.id} value={teacher.name} />
-                                            ))}
-                                        </datalist>
-                                    </>
-                                </FormControl>
+                                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a teacher" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {teachers.map(teacher => (
+                                        <SelectItem key={teacher.id} value={teacher.name}>{teacher.name}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                                 </FormItem>
                             )}
@@ -354,3 +364,5 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     </Dialog>
   );
 }
+
+    
