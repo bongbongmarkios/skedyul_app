@@ -81,6 +81,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
       startTime: '',
       endTime: '',
       notes: '',
+      color: '',
     },
   });
 
@@ -94,6 +95,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
         startTime: '',
         endTime: '',
         notes: '',
+        color: '',
       });
     }
   }, [editingItem, form, isOpen]);
@@ -175,7 +177,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                             <FormItem>
                             <FormLabel>Color</FormLabel>
                             <FormControl>
-                                <Input type="color" {...field} />
+                                <Input type="color" {...field} value={field.value ?? ''} />
                             </FormControl>
                             <FormMessage />
                             </FormItem>
