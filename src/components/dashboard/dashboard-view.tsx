@@ -1,3 +1,4 @@
+
 // src/components/dashboard/dashboard-view.tsx
 'use client';
 
@@ -7,16 +8,24 @@ import { ScheduleItem, daysOfWeek } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 import { getDay, parse, format, addDays, isToday, isTomorrow, isAfter } from 'date-fns';
+import { Skeleton } from '../ui/skeleton';
 
 export function DashboardView() {
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
   const [todayEvents, setTodayEvents] = useState<ScheduleItem[]>([]);
   const [tomorrowEvents, setTomorrowEvents] = useState<ScheduleItem[]>([]);
   const [upcomingEvents, setUpcomingEvents] = useState<ScheduleItem[]>([]);
-  
+  const [isClient, setIsClient] = useState(false);
+  const [todayFormatted, setTodayFormatted] = useState('');
+  const [tomorrowFormatted, setTomorrowFormatted] = useState('');
+
   // These are client-side only operations
   useEffect(() => {
+    setIsClient(true);
     const now = new Date();
+    setTodayFormatted(format(now, 'eeee, MMMM do'));
+    setTomorrowFormatted(format(addDays(now, 1), 'eeee, MMMM do'));
+    
     const currentDayIndex = getDay(now); // Sunday is 0, Monday is 1...
     const currentDayName = daysOfWeek[(currentDayIndex + 6) % 7]; // Adjust to match our daysOfWeek array (Monday starts)
 
@@ -65,15 +74,22 @@ export function DashboardView() {
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        <CardDescription>{subtitle}</CardDescription>
+        <CardDescription>{isClient ? subtitle : <Skeleton className="h-4 w-32" />}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        {events.length > 0 ? (
-          events.map(item => (
-            <ScheduleItemCard key={item.id} item={item} onDelete={handleDelete} onEdit={handleEdit} />
-          ))
+        {isClient ? (
+          events.length > 0 ? (
+            events.map(item => (
+              <ScheduleItemCard key={item.id} item={item} onDelete={handleDelete} onEdit={handleEdit} />
+            ))
+          ) : (
+            <p className="text-sm text-muted-foreground">No events scheduled.</p>
+          )
         ) : (
-          <p className="text-sm text-muted-foreground">No events scheduled.</p>
+            <div className="space-y-4">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+            </div>
         )}
       </CardContent>
     </Card>
@@ -81,8 +97,8 @@ export function DashboardView() {
 
   return (
     <div className="space-y-6">
-      {renderEventList(todayEvents, 'Today', format(new Date(), 'eeee, MMMM do'))}
-      {renderEventList(tomorrowEvents, 'Tomorrow', format(addDays(new Date(), 1), 'eeee, MMMM do'))}
+      {renderEventList(todayEvents, 'Today', todayFormatted)}
+      {renderEventList(tomorrowEvents, 'Tomorrow', tomorrowFormatted)}
       {renderEventList(upcomingEvents, 'Upcoming this week', 'The rest of your scheduled events.')}
     </div>
   );
