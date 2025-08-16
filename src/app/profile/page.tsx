@@ -1,18 +1,24 @@
 
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { User, Mail, Phone, MapPin, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ProfilePage() {
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const coverInputRef = useRef<HTMLInputElement>(null);
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
 
     const handleProfilePicChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -45,28 +51,38 @@ export default function ProfilePage() {
             <main className="flex-1 overflow-auto bg-muted/40">
                 <div className="relative">
                     <div className="h-48 md:h-64 w-full bg-primary/20 relative group">
-                        <Image
-                            src={coverPhoto || "https://placehold.co/1200x400.png"}
-                            alt="Cover photo"
-                            layout="fill"
-                            objectFit="cover"
-                            className="w-full h-full"
-                            data-ai-hint="abstract background"
-                        />
+                        {!isClient ? (
+                             <Skeleton className="w-full h-full" />
+                        ) : (
+                            <Image
+                                src={coverPhoto || "https://placehold.co/1200x400.png"}
+                                alt="Cover photo"
+                                layout="fill"
+                                objectFit="cover"
+                                className="w-full h-full"
+                                data-ai-hint="abstract background"
+                                key={coverPhoto}
+                            />
+                        )}
                          <button onClick={() => coverInputRef.current?.click()} className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                             <Camera className="w-8 h-8 text-white" />
                         </button>
                     </div>
                     <div className="absolute -bottom-16 left-8">
                         <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-background border-4 border-background shadow-lg relative group">
-                             <Image
-                                src={profilePic || "https://placehold.co/160x160.png"}
-                                alt="Profile picture"
-                                layout="fill"
-                                objectFit="cover"
-                                className="rounded-full"
-                                data-ai-hint="person portrait"
-                            />
+                             {!isClient ? (
+                                <Skeleton className="w-full h-full rounded-full" />
+                             ) : (
+                                <Image
+                                    src={profilePic || "https://placehold.co/160x160.png"}
+                                    alt="Profile picture"
+                                    layout="fill"
+                                    objectFit="cover"
+                                    className="rounded-full"
+                                    data-ai-hint="person portrait"
+                                    key={profilePic}
+                                />
+                             )}
                             <button onClick={() => fileInputRef.current?.click()} className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                 <Camera className="w-8 h-8 text-white" />
                             </button>
