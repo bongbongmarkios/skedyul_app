@@ -114,6 +114,14 @@ export default function CalendarPage() {
         </div>
       </main>
 
+      {/* Overlay */}
+      {isFabOpen && (
+        <div 
+          className="fixed inset-0 bg-background/60 backdrop-blur-sm z-40" 
+          onClick={() => setIsFabOpen(false)}
+        />
+      )}
+
        {/* Floating Action Button */}
       <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-center gap-2">
             {isFabOpen && (
