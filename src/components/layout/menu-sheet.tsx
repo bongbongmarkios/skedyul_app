@@ -29,7 +29,7 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetContent 
         side="bottom" 
-        className="rounded-t-2xl h-[75vh] bg-card/95 backdrop-blur-sm flex flex-col"
+        className="rounded-t-2xl h-auto bg-card/95 backdrop-blur-sm flex flex-col"
       >
         <SheetHeader className="text-center flex-shrink-0">
           <SheetTitle className="text-lg">Menu</SheetTitle>
