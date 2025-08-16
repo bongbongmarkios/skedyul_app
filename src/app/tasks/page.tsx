@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { TaskView } from '@/components/tasks/task-view';
@@ -13,6 +13,12 @@ export default function TasksPage() {
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const handleOpenAddDialog = () => {
     setEditingTask(null);
@@ -26,7 +32,13 @@ export default function TasksPage() {
         <p className="text-muted-foreground">Manage your tasks here.</p>
       </header>
       <main className="flex-1 p-4 overflow-auto">
-        <TaskView tasks={tasks} setEditingTask={setEditingTask} setIsDialogOpen={setIsDialogOpen} />
+        {isClient ? (
+            <TaskView tasks={tasks} setEditingTask={setEditingTask} setIsDialogOpen={setIsDialogOpen} />
+        ) : (
+            <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
+                <p className="text-lg font-semibold">Loading tasks...</p>
+            </div>
+        )}
       </main>
       <Button 
         onClick={handleOpenAddDialog} 
