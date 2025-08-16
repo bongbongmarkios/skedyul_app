@@ -31,29 +31,29 @@ const formatCountdown = (seconds: number) => {
     return `${h}:${m}:${s}`;
 }
 
-const ProgressCircle = ({ progress, color, status, countdown }: { progress: number; color: string; status: 'upcoming' | 'in-progress' | 'done', countdown: string }) => {
+const statusDisplay = (status: 'upcoming' | 'in-progress' | 'done', countdown: string) => {
+  switch(status) {
+      case 'upcoming': return <p className="font-mono font-semibold text-xs tracking-tighter">{countdown}</p>;
+      case 'in-progress': return (
+          <div className="flex items-center gap-1 font-semibold text-xs">
+              <Hourglass className="w-3.5 h-3.5"/>
+              <span>In Progress</span>
+          </div>
+      )
+      case 'done': return (
+          <div className="flex items-center gap-1 font-semibold text-xs">
+              <CheckCircle className="w-3.5 h-3.5"/>
+              <span>Done</span>
+          </div>
+      )
+  }
+}
+
+const ProgressCircle = ({ progress, color }: { progress: number; color: string;}) => {
   const strokeWidth = 5;
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
-
-  const statusDisplay = () => {
-    switch(status) {
-        case 'upcoming': return <p className="font-mono font-semibold text-xs tracking-tighter">{countdown}</p>;
-        case 'in-progress': return (
-            <div className="flex items-center gap-1 font-semibold text-xs">
-                <Hourglass className="w-3.5 h-3.5"/>
-                <span>In Progress</span>
-            </div>
-        )
-        case 'done': return (
-            <div className="flex items-center gap-1 font-semibold text-xs">
-                <CheckCircle className="w-3.5 h-3.5"/>
-                <span>Done</span>
-            </div>
-        )
-    }
-  }
 
   return (
     <div className="relative w-24 h-24 flex items-center justify-center text-center">
@@ -87,8 +87,8 @@ const ProgressCircle = ({ progress, color, status, countdown }: { progress: numb
             />
         </svg>
         <div className="z-10 flex flex-col items-center">
-            {statusDisplay()}
-            <p className="text-xs opacity-80 mt-1">{status === 'upcoming' ? 'Starts In' : 'Status'}</p>
+          <p className="text-xs opacity-80">Duration</p>
+          <p className="font-bold text-sm">{formatDuration(differenceInMinutes(new Date(0,0,0,0,0,0), new Date(0,0,0,0,0,0)))}</p>
         </div>
     </div>
   );
@@ -101,6 +101,12 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   const [status, setStatus] = useState<'upcoming' | 'in-progress' | 'done'>('upcoming');
   const [countdown, setCountdown] = useState('');
   const [progressColor, setProgressColor] = useState('#77A1D3'); // Muted Blue for upcoming
+
+  const durationMinutes = useMemo(() => differenceInMinutes(
+    parse(item.endTime, 'HH:mm', new Date()),
+    parse(item.startTime, 'HH:mm', new Date())
+  ), [item.startTime, item.endTime]);
+
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -147,21 +153,47 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     onDelete(item.id);
   };
 
-  const durationMinutes = differenceInMinutes(
-    parse(item.endTime, 'HH:mm', new Date()),
-    parse(item.startTime, 'HH:mm', new Date())
-  );
-
   return (
     <div
       className="rounded-lg flex text-white shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden"
       style={{ backgroundColor: item.color }}
     >
         <div className="p-2 w-28 flex flex-col items-center justify-center text-center bg-black bg-opacity-20 shrink-0">
-           <ProgressCircle progress={progress} color={progressColor} status={status} countdown={countdown} />
-           <div className="w-full h-px bg-white/30 my-1"></div>
-            <p className="text-xs opacity-80">Duration</p>
-            <p className="font-bold text-sm">{formatDuration(durationMinutes)}</p>
+           <div className="mb-1">{statusDisplay(status, countdown)}</div>
+           <div className="relative w-24 h-24 flex items-center justify-center text-center">
+              <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 100 100">
+                  <circle
+                      className="text-white/20"
+                      stroke="currentColor"
+                      strokeWidth={5}
+                      fill="transparent"
+                      r={38}
+                      cx="50"
+                      cy="50"
+                  />
+                  <circle
+                      className="transition-all duration-500"
+                      stroke={progressColor}
+                      strokeWidth={5}
+                      strokeLinecap="round"
+                      fill="transparent"
+                      r={38}
+                      cx="50"
+                      cy="50"
+                      style={{
+                          strokeDasharray: 2 * Math.PI * 38,
+                          strokeDashoffset: (2 * Math.PI * 38) - (progress / 100) * (2 * Math.PI * 38),
+                          transform: 'rotate(-90deg)',
+                          transformOrigin: '50% 50%',
+                      }}
+                  />
+              </svg>
+              <div className="z-10 flex flex-col items-center">
+                  <p className="text-xs opacity-80">Duration</p>
+                  <p className="font-bold text-sm">{formatDuration(durationMinutes)}</p>
+              </div>
+            </div>
+           <p className="text-xs opacity-80 mt-1">{status === 'upcoming' ? 'Starts In' : 'Status'}</p>
         </div>
         <div
             className="p-3 flex flex-col h-full flex-grow cursor-pointer min-w-0"
