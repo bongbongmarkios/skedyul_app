@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, ListTodo, CalendarDays, Calendar, Menu } from 'lucide-react';
@@ -10,6 +11,23 @@ import { useSidebar } from '../ui/sidebar';
 export function BottomNavbar() {
     const pathname = usePathname();
     const { isMobile, toggleSidebar } = useSidebar();
+    const [isVisible, setIsVisible] = useState(true);
+    const [lastScrollY, setLastScrollY] = useState(0);
+    
+    useEffect(() => {
+        const handleScroll = () => {
+            const currentScrollY = window.scrollY;
+            if (currentScrollY > lastScrollY && currentScrollY > 56) { // 56 is navbar height (h-16)
+                setIsVisible(false);
+            } else {
+                setIsVisible(true);
+            }
+            setLastScrollY(currentScrollY);
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [lastScrollY]);
     
     if (!isMobile) {
         return null;
@@ -23,7 +41,10 @@ export function BottomNavbar() {
     ];
 
     return (
-        <div className="fixed bottom-0 left-0 z-50 w-full h-16 bg-card border-t border-border md:hidden">
+        <div className={cn(
+            "fixed bottom-0 left-0 z-50 w-full h-16 bg-card border-t border-border md:hidden transition-transform duration-300",
+            isVisible ? "translate-y-0" : "translate-y-full"
+        )}>
             <div className="grid h-full max-w-lg grid-cols-5 mx-auto font-medium">
                 {navItems.map((item) => (
                     <Link
