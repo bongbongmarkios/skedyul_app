@@ -268,28 +268,24 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                                 </FormItem>
                             )}
                         />
-                         <FormField
+                        <FormField
                             control={form.control}
                             name="teacher"
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Teacher (Optional)</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select a teacher" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
+                                 <FormControl>
+                                    <Input placeholder="e.g. Dr. Smith" {...field} list="teacher-list" />
+                                </FormControl>
+                                <datalist id="teacher-list">
                                     {teachers.map(teacher => (
-                                        <SelectItem key={teacher.id} value={teacher.name}>{teacher.name}</SelectItem>
+                                        <option key={teacher.id} value={teacher.name} />
                                     ))}
-                                    </SelectContent>
-                                </Select>
+                                </datalist>
                                 <FormMessage />
                                 </FormItem>
                             )}
-                        />
+                            />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <FormField
@@ -364,5 +360,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     </Dialog>
   );
 }
+
+    
 
     
