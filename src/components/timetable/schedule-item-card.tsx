@@ -86,7 +86,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
       className="rounded-lg flex text-white shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden"
       style={{ backgroundColor: item.color }}
     >
-        <div className="p-2 w-20 flex flex-col items-center justify-center text-center bg-black bg-opacity/20 shrink-0">
+        <div className="p-2 w-20 flex flex-col items-center justify-center text-center bg-black bg-opacity-20 shrink-0">
             <p className="text-xs opacity-80">Duration</p>
             <p className="font-bold text-base mb-1">{formatDuration(durationMinutes)}</p>
             <div className="w-full h-px bg-white/30 my-1"></div>
@@ -101,7 +101,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
             )}
         </div>
         <div
-            className="p-3 flex flex-col h-full flex-grow cursor-pointer"
+            className="p-3 flex flex-col h-full flex-grow cursor-pointer min-w-0"
             onClick={() => setIsExpanded(!isExpanded)}
         >
             <div className="flex-grow space-y-1">
