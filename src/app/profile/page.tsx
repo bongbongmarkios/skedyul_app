@@ -4,7 +4,7 @@
 import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Mail, Phone, MapPin, Camera, ChevronLeft, School, BookOpen } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Camera, ChevronLeft, School, BookOpen, Edit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -84,19 +84,21 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
 
     return (
         <div className="flex flex-col h-full">
-            <header className="p-4 border-b flex items-center justify-center relative">
+            <header className="p-4 border-b flex items-center justify-between relative">
                 <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="absolute left-2 top-1/2 -translate-y-1/2 md:left-4" 
+                    className="md:left-4" 
                     onClick={() => router.back()}
                     aria-label="Go back"
                 >
                     <ChevronLeft className="w-6 h-6" />
                 </Button>
-                <div className="flex flex-col items-center">
-                    <h1 className="text-xl font-bold font-headline">Profile</h1>
-                </div>
+                <h1 className="text-xl font-bold font-headline absolute left-1/2 -translate-x-1/2">Profile</h1>
+                <Button variant="ghost" size="icon" onClick={() => setIsEditProfileOpen(true)}>
+                    <Edit className="w-5 h-5" />
+                    <span className="sr-only">Edit Profile</span>
+                </Button>
             </header>
             <main className="flex-1 overflow-auto bg-muted/40">
                 <div className="relative">
@@ -163,15 +165,14 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                             <div className="text-muted-foreground mt-1">
                                 {isClient ? (
                                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                                        <p>{profile.program}</p>
-                                        <p>{profile.year} - {profile.section}</p>
+                                        <div>{profile.program}</div>
+                                        <div>{profile.year} - {profile.section}</div>
                                     </div>
                                 ) : (
                                     <Skeleton className="h-4 w-64 mt-2" />
                                 )}
                             </div>
                         </div>
-                        <Button variant="outline" onClick={() => setIsEditProfileOpen(true)}>Edit Profile</Button>
                     </div>
                 </div>
                 
@@ -229,4 +230,5 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
             />
         </div>
     );
-}
+
+    
