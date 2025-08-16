@@ -123,9 +123,32 @@ export default function CalendarPage() {
       )}
 
        {/* Floating Action Button */}
-      <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-center gap-2">
+       <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col-reverse items-center gap-4">
+            <Button
+                onClick={() => setIsFabOpen(!isFabOpen)}
+                className={cn(
+                    "h-14 w-14 rounded-full shadow-lg transition-transform duration-300",
+                    isFabOpen && "rotate-45"
+                )}
+                size="icon"
+                aria-label="Toggle Add Options"
+            >
+                <Plus className="h-6 w-6" />
+            </Button>
             {isFabOpen && (
-                <div className="flex flex-col items-end gap-4 transition-all duration-300 mb-4">
+                <>
+                    <div className="flex items-center gap-3">
+                        <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Event</span>
+                        <Button
+                            onClick={() => { setIsScheduleDialogOpen(true); setEditingScheduleItem(null); setIsFabOpen(false); }}
+                            className="h-12 w-12 rounded-full shadow-lg"
+                            size="icon"
+                            aria-label="Add Event"
+                            title="Add Event"
+                        >
+                            <CalendarIcon className="h-5 w-5" />
+                        </Button>
+                    </div>
                     <div className="flex items-center gap-3">
                         <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Task</span>
                         <Button
@@ -138,31 +161,8 @@ export default function CalendarPage() {
                             <ListTodo className="h-5 w-5" />
                         </Button>
                     </div>
-                     <div className="flex items-center gap-3">
-                        <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Event</span>
-                        <Button
-                            onClick={() => { setIsScheduleDialogOpen(true); setEditingScheduleItem(null); setIsFabOpen(false); }}
-                            className="h-12 w-12 rounded-full shadow-lg"
-                            size="icon"
-                            aria-label="Add Event"
-                            title="Add Event"
-                        >
-                            <CalendarIcon className="h-5 w-5" />
-                        </Button>
-                    </div>
-                </div>
+                </>
             )}
-            <Button
-                onClick={() => setIsFabOpen(!isFabOpen)}
-                className={cn(
-                    "h-14 w-14 rounded-full shadow-lg transition-transform duration-300",
-                    isFabOpen && "rotate-45"
-                )}
-                size="icon"
-                aria-label="Toggle Add Options"
-            >
-                <Plus className="h-6 w-6" />
-            </Button>
         </div>
 
 
