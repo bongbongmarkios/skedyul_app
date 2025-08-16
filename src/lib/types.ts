@@ -6,8 +6,8 @@ export interface ScheduleItem {
   startTime: string; // "HH:mm"
   endTime: string; // "HH:mm"
   details?: string;
-  room: string;
-  teacher: string;
+  room?: string;
+  teacher?: string;
   semester: 'First' | 'Second';
   notes?: string;
   color: string;

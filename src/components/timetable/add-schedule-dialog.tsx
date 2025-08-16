@@ -40,8 +40,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 const scheduleSchema = z.object({
   subject: z.string().min(1, { message: 'Subject is required.' }),
   details: z.string().optional(),
-  room: z.string().min(1, { message: 'Room is required.' }),
-  teacher: z.string().min(1, { message: 'Teacher is required.' }),
+  room: z.string().optional(),
+  teacher: z.string().optional(),
   semester: z.enum(semesters, { required_error: 'Please select a semester.' }),
   day: z.enum(daysOfWeek, { required_error: 'Please select a day.' }),
   startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format.'),
@@ -178,7 +178,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                           name="room"
                           render={({ field }) => (
                               <FormItem>
-                              <FormLabel>Room</FormLabel>
+                              <FormLabel>Room (Optional)</FormLabel>
                               <FormControl>
                                   <Input placeholder="e.g. Room 101" {...field} />
                               </FormControl>
@@ -191,7 +191,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                           name="teacher"
                           render={({ field }) => (
                               <FormItem>
-                              <FormLabel>Teacher</FormLabel>
+                              <FormLabel>Teacher (Optional)</FormLabel>
                               <FormControl>
                                   <Input placeholder="e.g. Mr. Smith" {...field} />
                               </FormControl>

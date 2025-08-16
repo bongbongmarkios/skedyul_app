@@ -246,14 +246,14 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                         <span className="break-words">{item.details}</span>
                     </p>
                     )}
-                    <p className="text-xs flex items-start gap-1.5 opacity-90">
+                    {item.room && <p className="text-xs flex items-start gap-1.5 opacity-90">
                     <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <span className="break-words">{item.room}</span>
-                    </p>
-                    <p className="text-xs flex items-start gap-1.5 opacity-90">
+                    </p>}
+                    {item.teacher && <p className="text-xs flex items-start gap-1.5 opacity-90">
                     <User className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <span className="break-words">{item.teacher}</span>
-                    </p>
+                    </p>}
                     <p className="text-xs flex items-center gap-1.5 opacity-90">
                         <BookOpen className="w-3.5 h-3.5 shrink-0" />
                         <span>{item.semester} Semester</span>
