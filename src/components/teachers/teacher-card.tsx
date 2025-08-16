@@ -5,7 +5,7 @@ import { TeacherItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Edit, Trash2, MapPin, Mail, Phone } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
 interface TeacherCardProps {
@@ -38,7 +38,7 @@ export function TeacherCard({ teacher, onEdit, onDelete }: TeacherCardProps) {
     <Card className="flex flex-col h-full transition-all duration-200">
       <CardHeader className="flex flex-row items-center gap-4">
         <Avatar className="w-12 h-12">
-            <AvatarImage src={teacher.avatarUrl || `https://api.dicebear.com/8.x/initials/svg?seed=${teacher.name}`} alt={teacher.name} />
+            <AvatarImage src={teacher.avatarUrl || `https://api.dicebear.com/8.x/initials/svg?seed=${teacher.name}`} alt={teacher.name} className="object-cover" />
             <AvatarFallback>{getInitials(teacher.name)}</AvatarFallback>
         </Avatar>
         <div>
