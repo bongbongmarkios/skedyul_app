@@ -68,9 +68,6 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   useEffect(() => {
     if ('Notification' in window) {
       setNotificationPermission(Notification.permission);
-      if (Notification.permission === 'default') {
-        Notification.requestPermission().then(setNotificationPermission);
-      }
     }
   }, []);
 
@@ -108,10 +105,13 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     }
   };
 
-  const durationMinutes = useMemo(() => differenceInMinutes(
-    parse(item.endTime, 'HH:mm', new Date()),
-    parse(item.startTime, 'HH:mm', new Date())
-  ), [item.startTime, item.endTime]);
+  const durationMinutes = useMemo(() => {
+    if (!item.startTime || !item.endTime) return 0;
+    const start = parse(item.startTime, 'HH:mm', new Date());
+    const end = parse(item.endTime, 'HH:mm', new Date());
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
+    return differenceInMinutes(end, start);
+}, [item.startTime, item.endTime]);
 
 
   useEffect(() => {
@@ -120,6 +120,11 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
       // We have to set a date, so we use today. This is fine because we only care about time diffs.
       const startTime = parse(item.startTime, 'HH:mm', now);
       const endTime = parse(item.endTime, 'HH:mm', now);
+
+      if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+          clearInterval(timer);
+          return;
+      }
       
       const totalDurationSecs = differenceInSeconds(endTime, startTime);
       const secondsUntilStart = differenceInSeconds(startTime, now);
@@ -174,6 +179,13 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   };
 
   const safeProgress = Number.isNaN(progress) ? 0 : progress;
+
+  const formatTime12h = (time: string) => {
+    if (!time) return '';
+    const date = parse(time, 'HH:mm', new Date());
+    if (isNaN(date.getTime())) return time; // Fallback for invalid time
+    return format(date, 'h:mm a');
+  }
 
   return (
     <div
@@ -237,7 +249,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                 </div>
                 <p className="text-xs flex items-center gap-1.5 opacity-90">
                 <Clock className="w-3.5 h-3.5 shrink-0" />
-                {item.startTime} - {item.endTime}
+                {formatTime12h(item.startTime)} - {formatTime12h(item.endTime)}
                 </p>
 
                 {isExpanded && (
