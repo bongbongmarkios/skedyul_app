@@ -151,7 +151,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         clearInterval(timer);
       } else { // In progress
         setStatus('in-progress');
-        const elapsedPercentage = Math.min(100, (secondsSinceStart / totalDurationSecs) * 100);
+        const elapsedPercentage = totalDurationSecs > 0 ? Math.min(100, (secondsSinceStart / totalDurationSecs) * 100) : 0;
         setProgress(elapsedPercentage);
         setCountdown('In Progress');
         setRemainingTime(formatCountdown(secondsUntilEnd));
@@ -172,6 +172,8 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     e.stopPropagation();
     onDelete(item.id);
   };
+
+  const safeProgress = Number.isNaN(progress) ? 0 : progress;
 
   return (
     <div
@@ -202,7 +204,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                       cy="50"
                       style={{
                           strokeDasharray: 2 * Math.PI * 38,
-                          strokeDashoffset: (2 * Math.PI * 38) - (progress / 100) * (2 * Math.PI * 38),
+                          strokeDashoffset: (2 * Math.PI * 38) - (safeProgress / 100) * (2 * Math.PI * 38),
                           transform: 'rotate(-90deg)',
                           transformOrigin: '50% 50%',
                       }}
