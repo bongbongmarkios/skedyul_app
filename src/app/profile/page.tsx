@@ -154,7 +154,7 @@ export default function ProfilePage() {
                     <div className="flex justify-between items-center">
                         <div>
                             <h2 className="text-3xl font-bold">{isClient ? profile.name : <Skeleton className="h-8 w-48" />}</h2>
-                            <p className="text-muted-foreground">{isClient ? profile.bio : <Skeleton className="h-4 w-64 mt-2" />}</p>
+                            <div className="text-muted-foreground">{isClient ? <p>{profile.bio}</p> : <Skeleton className="h-4 w-64 mt-2" />}</div>
                         </div>
                         <Button variant="outline" onClick={() => setIsEditProfileOpen(true)}>Edit Profile</Button>
                     </div>
@@ -166,9 +166,9 @@ export default function ProfilePage() {
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="font-semibold mb-4">About Me</h3>
-                                <p className="text-sm text-muted-foreground mb-4">
-                                    {isClient ? profile.bio : <Skeleton className="h-4 w-full" />}
-                                </p>
+                                <div className="text-sm text-muted-foreground mb-4">
+                                    {isClient ? <p>{profile.bio}</p> : <Skeleton className="h-4 w-full" />}
+                                </div>
                                 <div className="space-y-3 text-sm">
                                     <div className="flex items-center">
                                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
