@@ -1,3 +1,4 @@
+
 export interface ScheduleItem {
   id: string;
   subject: string;
@@ -14,3 +15,15 @@ export interface ScheduleItem {
 
 export const daysOfWeek: ScheduleItem['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const semesters: ScheduleItem['semester'][] = ['First', 'Second'];
+
+export interface TaskItem {
+    id: string;
+    title: string;
+    description?: string;
+    dueDate?: string; // YYYY-MM-DD
+    priority: 'Low' | 'Medium' | 'High';
+    completed: boolean;
+    subject?: string; // Link to a schedule subject
+}
+
+export const taskPriorities: TaskItem['priority'][] = ['Low', 'Medium', 'High'];

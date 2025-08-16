@@ -1,4 +1,24 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { PlusCircle } from 'lucide-react';
+import { TaskView } from '@/components/tasks/task-view';
+import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
+import { TaskItem } from '@/lib/types';
+import useLocalStorage from '@/hooks/use-local-storage';
+
 export default function TasksPage() {
+  const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+
+  const handleOpenAddDialog = () => {
+    setEditingTask(null);
+    setIsDialogOpen(true);
+  };
+  
   return (
     <div className="flex flex-col h-full">
       <header className="p-4 border-b">
@@ -6,10 +26,24 @@ export default function TasksPage() {
         <p className="text-muted-foreground">Manage your tasks here.</p>
       </header>
       <main className="flex-1 p-4 overflow-auto">
-        <div className="flex items-center justify-center h-full">
-            <p className="text-muted-foreground">Task management coming soon!</p>
-        </div>
+        <TaskView tasks={tasks} setEditingTask={setEditingTask} setIsDialogOpen={setIsDialogOpen} />
       </main>
+      <Button 
+        onClick={handleOpenAddDialog} 
+        className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50"
+        size="icon"
+        aria-label="Add task item"
+      >
+        <PlusCircle className="h-6 w-6" />
+      </Button>
+       <AddTaskDialog
+        isOpen={isDialogOpen}
+        setIsOpen={setIsDialogOpen}
+        tasks={tasks}
+        setTasks={setTasks}
+        editingTask={editingTask}
+        setEditingTask={setEditingTask}
+      />
     </div>
   );
 }
