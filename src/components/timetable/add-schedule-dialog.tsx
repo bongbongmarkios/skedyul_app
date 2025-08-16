@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { v4 as uuidv4 } from 'uuid';
-import type { ScheduleItem } from '@/lib/types';
+import type { ScheduleItem, TeacherItem } from '@/lib/types';
 import { daysOfWeek, semesters } from '@/lib/types';
 import { format, getDay } from 'date-fns';
 import {
@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import useLocalStorage from '@/hooks/use-local-storage';
 
 const scheduleSchema = z.object({
   subject: z.string().min(1, { message: 'Subject or Event Name is required.' }),
@@ -81,6 +82,7 @@ const generateColor = (str: string) => {
 
 export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, editingItem, setEditingItem, defaultDate, isEventMode = false }: AddScheduleDialogProps) {
   const { toast } = useToast();
+  const [teachers] = useLocalStorage<TeacherItem[]>('teachers', []);
   const form = useForm<ScheduleFormValues>({
     resolver: zodResolver(scheduleSchema),
     defaultValues: {
@@ -258,15 +260,24 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                                 </FormItem>
                             )}
                         />
-                        <FormField
+                         <FormField
                             control={form.control}
                             name="teacher"
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Teacher (Optional)</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g. Mr. Smith" {...field} />
-                                </FormControl>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select a teacher" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {teachers.map(teacher => (
+                                        <SelectItem key={teacher.id} value={teacher.name}>{teacher.name}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
                                 <FormMessage />
                                 </FormItem>
                             )}
@@ -345,3 +356,5 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     </Dialog>
   );
 }
+
+    
