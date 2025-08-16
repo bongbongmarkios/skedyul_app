@@ -1,4 +1,4 @@
-// src/components/layout/bottom-navbar.tsx
+
 'use client';
 
 import Link from 'next/link';
@@ -18,7 +18,7 @@ export function BottomNavbar() {
     const navItems = [
         { href: '/', label: 'Home', icon: Home },
         { href: '/tasks', label: 'Tasks', icon: ListTodo },
-        { href: '/', label: 'Schedule', icon: CalendarDays },
+        { href: '/timetable', label: 'Schedule', icon: CalendarDays },
         { href: '/calendar', label: 'Calendar', icon: Calendar },
     ];
 
