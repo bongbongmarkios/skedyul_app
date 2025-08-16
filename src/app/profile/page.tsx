@@ -4,7 +4,7 @@
 import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Mail, Phone, MapPin, Camera, ChevronLeft, School, BookOpen, Edit } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Camera, ChevronLeft, School, BookOpen, Edit, CheckCircle, CalendarClock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -12,6 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ImageCropDialog } from '@/components/profile/image-crop-dialog';
 import { EditProfileDialog } from '@/components/profile/edit-profile-dialog';
 import { cn } from '@/lib/utils';
+import { TaskItem, ScheduleItem } from '@/lib/types';
+import { parseISO, isPast, formatDistanceToNow } from 'date-fns';
 
 export interface UserProfile {
     name: string;
@@ -23,6 +25,15 @@ export interface UserProfile {
     phone: string;
     location: string;
 }
+
+type ActivityItem = {
+    type: 'task' | 'schedule';
+    id: string;
+    title: string;
+    completedAt: Date;
+    icon: React.ElementType;
+};
+
 
 export default function ProfilePage({ params, searchParams }: { params: any, searchParams: any }) {
     const router = useRouter();
@@ -38,6 +49,10 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
     });
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
+    const [tasks] = useLocalStorage<TaskItem[]>('tasks', []);
+    const [schedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
+    const [activityFeed, setActivityFeed] = useState<ActivityItem[]>([]);
+    
     const [isClient, setIsClient] = useState(false);
     
     // State for cropping
@@ -54,6 +69,43 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
     useEffect(() => {
         setIsClient(true);
     }, []);
+
+    useEffect(() => {
+        if (isClient) {
+            const completedTasks: ActivityItem[] = tasks
+                .filter(task => task.completed && task.dueDate)
+                .map(task => ({
+                    type: 'task',
+                    id: task.id,
+                    title: `Completed task: ${task.title}`,
+                    completedAt: parseISO(task.dueDate!),
+                    icon: CheckCircle,
+                }));
+            
+            const pastEvents: ActivityItem[] = schedule
+                .filter(item => {
+                    if (item.date) {
+                        const eventDate = parseISO(`${item.date}T${item.endTime}`);
+                        return isPast(eventDate);
+                    }
+                    // For recurring weekly events, we can't reliably determine "past" without more context
+                    return false;
+                })
+                .map(item => ({
+                     type: 'schedule',
+                     id: item.id,
+                     title: `Finished event: ${item.subject}`,
+                     completedAt: parseISO(`${item.date}T${item.endTime}`),
+                     icon: CalendarClock,
+                }));
+
+            const combinedFeed = [...completedTasks, ...pastEvents].sort(
+                (a, b) => b.completedAt.getTime() - a.completedAt.getTime()
+            );
+            
+            setActivityFeed(combinedFeed);
+        }
+    }, [isClient, tasks, schedule]);
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, target: 'profile' | 'cover', aspect: number) => {
         const file = event.target.files?.[0];
@@ -210,9 +262,27 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                         <Card>
                            <CardContent className="pt-6">
                              <h3 className="font-semibold mb-4">Activity Feed</h3>
-                             <div className="text-center text-muted-foreground py-12">
-                                <p>No recent activity.</p>
-                             </div>
+                             {isClient && activityFeed.length > 0 ? (
+                                <div className="space-y-4">
+                                    {activityFeed.map((activity) => (
+                                        <div key={activity.id} className="flex items-start space-x-3">
+                                            <div className="bg-primary/10 text-primary rounded-full p-2">
+                                                <activity.icon className="h-5 w-5" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm">{activity.title}</p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {formatDistanceToNow(activity.completedAt, { addSuffix: true })}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                             ) : (
+                                <div className="text-center text-muted-foreground py-12">
+                                    {isClient ? <p>No recent activity.</p> : <Skeleton className="h-4 w-32 mx-auto" />}
+                                </div>
+                             )}
                            </CardContent>
                         </Card>
                     </div>
