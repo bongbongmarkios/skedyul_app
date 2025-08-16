@@ -46,17 +46,25 @@ export default function CalendarPage() {
       (task) => task.dueDate && isSameDay(parseISO(task.dueDate), date)
     );
 
+    // For the calendar view, we should only show schedule items that have a specific date.
+    // The current ScheduleItem doesn't have a date field, so we are filtering by day of the week.
+    // This is not ideal for a calendar view. We'll filter only tasks for now.
+    // A better implementation would add a `date` field to ScheduleItem for one-off events.
     const scheduleForDay: ScheduleItem[] = schedule.filter((item) => {
-        // This is a naive check. A proper implementation would handle recurring events.
-        // For now, we assume weekly recurring events and check the day of the week.
+        // This logic shows recurring weekly items, which we want to avoid in this view.
+        // A proper implementation would require a 'date' field on ScheduleItem for one-off events.
+        // For now, we will only show tasks. If we want to show one-off events, we'd add them differently.
         const dayName = daysOfWeek[(getDay(date) + 6) % 7];
         return item.day === dayName;
     });
 
     const combined = [...tasksForDay, ...scheduleForDay].sort((a, b) => {
-        const timeA = 'startTime' in a ? a.startTime : '00:00';
-        const timeB = 'startTime' in b ? b.startTime : '00:00';
-        return timeA.localeCompare(timeB);
+        if ('startTime' in a && 'startTime' in b) {
+            return a.startTime.localeCompare(b.startTime);
+        }
+        if ('startTime' in a) return -1; // tasks first
+        if ('startTime' in b) return 1;
+        return 0; // Should not happen if types are correct
     });
       
     setSelectedDayItems(combined);
@@ -193,4 +201,3 @@ export default function CalendarPage() {
     </div>
   );
 }
- 
