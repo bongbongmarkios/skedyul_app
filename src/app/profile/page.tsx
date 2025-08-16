@@ -10,10 +10,26 @@ import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ImageCropDialog } from '@/components/profile/image-crop-dialog';
+import { EditProfileDialog } from '@/components/profile/edit-profile-dialog';
 import { cn } from '@/lib/utils';
+
+export interface UserProfile {
+    name: string;
+    bio: string;
+    email: string;
+    phone: string;
+    location: string;
+}
 
 export default function ProfilePage() {
     const router = useRouter();
+    const [profile, setProfile] = useLocalStorage<UserProfile>('userProfile', {
+        name: 'Alex Doe',
+        bio: 'Student at University of Skedyul',
+        email: 'alex.doe@skedyul.app',
+        phone: '(123) 456-7890',
+        location: 'San Francisco, CA',
+    });
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
     const [isClient, setIsClient] = useState(false);
@@ -23,6 +39,8 @@ export default function ProfilePage() {
     const [cropAspect, setCropAspect] = useState(1);
     const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
     const [cropTarget, setCropTarget] = useState<'profile' | 'cover' | null>(null);
+    const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+
 
     const profileInputRef = useRef<HTMLInputElement>(null);
     const coverInputRef = useRef<HTMLInputElement>(null);
@@ -84,8 +102,8 @@ export default function ProfilePage() {
                             <Image
                                 src={coverPhoto || "https://placehold.co/1200x400.png"}
                                 alt="Cover photo"
-                                layout="fill"
-                                objectFit="cover"
+                                fill
+                                style={{ objectFit: 'cover' }}
                                 className="w-full h-full"
                                 data-ai-hint="abstract background"
                                 key={coverPhoto || 'cover-placeholder'}
@@ -103,8 +121,8 @@ export default function ProfilePage() {
                                 <Image
                                     src={profilePic || "https://placehold.co/160x160.png"}
                                     alt="Profile picture"
-                                    layout="fill"
-                                    objectFit="cover"
+                                    fill
+                                    style={{ objectFit: 'cover' }}
                                     className="rounded-full"
                                     data-ai-hint="person portrait"
                                     key={profilePic || 'profile-placeholder'}
@@ -136,10 +154,10 @@ export default function ProfilePage() {
                 <div className="pt-20 px-8 pb-4 border-b">
                     <div className="flex justify-between items-center">
                         <div>
-                            <h2 className="text-3xl font-bold">Alex Doe</h2>
-                            <p className="text-muted-foreground">Student at University of Skedyul</p>
+                            <h2 className="text-3xl font-bold">{isClient ? profile.name : <Skeleton className="h-8 w-48" />}</h2>
+                            <p className="text-muted-foreground">{isClient ? profile.bio : <Skeleton className="h-4 w-64 mt-2" />}</p>
                         </div>
-                        <Button>Edit Profile</Button>
+                        <Button variant="outline" onClick={() => setIsEditProfileOpen(true)}>Edit Profile</Button>
                     </div>
                 </div>
                 
@@ -150,20 +168,20 @@ export default function ProfilePage() {
                             <CardContent className="pt-6">
                                 <h3 className="font-semibold mb-4">About Me</h3>
                                 <p className="text-sm text-muted-foreground mb-4">
-                                    A passionate learner and tech enthusiast, currently navigating the world of computer science.
+                                    {isClient ? profile.bio : <Skeleton className="h-4 w-full" />}
                                 </p>
                                 <div className="space-y-3 text-sm">
                                     <div className="flex items-center">
                                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>alex.doe@skedyul.app</span>
+                                        <span>{isClient ? profile.email : <Skeleton className="h-4 w-40" />}</span>
                                     </div>
                                     <div className="flex items-center">
                                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>(123) 456-7890</span>
+                                        <span>{isClient ? profile.phone : <Skeleton className="h-4 w-32" />}</span>
                                     </div>
                                     <div className="flex items-center">
                                         <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>San Francisco, CA</span>
+                                        <span>{isClient ? profile.location : <Skeleton className="h-4 w-24" />}</span>
                                     </div>
                                 </div>
                             </CardContent>
@@ -187,6 +205,12 @@ export default function ProfilePage() {
                 imageSrc={cropImageSrc}
                 aspect={cropAspect}
                 onCropComplete={handleCropComplete}
+            />
+            <EditProfileDialog 
+                isOpen={isEditProfileOpen}
+                setIsOpen={setIsEditProfileOpen}
+                profile={profile}
+                setProfile={setProfile}
             />
         </div>
     );
