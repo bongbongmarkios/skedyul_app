@@ -24,16 +24,18 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const profileSchema = z.object({
   name: z.string().min(1, { message: 'Name is required.' }),
-  bio: z.string().optional(),
+  program: z.string().min(1, { message: 'Program is required.' }),
+  year: z.string().min(1, { message: 'Year is required.' }),
+  section: z.string().min(1, { message: 'Section is required.' }),
+  school: z.string().min(1, { message: 'School is required.' }),
   email: z.string().email({ message: 'Invalid email address.' }),
   phone: z.string().optional(),
-  location: z.string().optional(),
+  location: z.string().min(1, { message: 'Address is required.' }),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -90,14 +92,68 @@ export function EditProfileDialog({ isOpen, setIsOpen, profile, setProfile }: Ed
                     </FormItem>
                   )}
                 />
-                <FormField
+                 <FormField
                   control={form.control}
-                  name="bio"
+                  name="program"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Bio</FormLabel>
+                      <FormLabel>Program</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Tell us a little bit about yourself" {...field} />
+                        <Input placeholder="e.g. B.S. in Computer Science" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                    control={form.control}
+                    name="year"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Year</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. 3rd Year" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="section"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Section</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. A-1" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+                 <FormField
+                  control={form.control}
+                  name="school"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>School</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. University of Skedyul" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Address</FormLabel>
+                      <FormControl>
+                        <Input placeholder="City, State" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -129,19 +185,7 @@ export function EditProfileDialog({ isOpen, setIsOpen, profile, setProfile }: Ed
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="location"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Location</FormLabel>
-                      <FormControl>
-                        <Input placeholder="City, State" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                
                 <DialogFooter className="pt-4 p-0">
                   <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
                   <Button type="submit">Save Changes</Button>

@@ -4,7 +4,7 @@
 import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Mail, Phone, MapPin, Camera, ChevronLeft } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Camera, ChevronLeft, School, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -15,7 +15,10 @@ import { cn } from '@/lib/utils';
 
 export interface UserProfile {
     name: string;
-    bio: string;
+    program: string;
+    year: string;
+    section: string;
+    school: string;
     email: string;
     phone: string;
     location: string;
@@ -25,7 +28,10 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
     const router = useRouter();
     const [profile, setProfile] = useLocalStorage<UserProfile>('userProfile', {
         name: 'Alex Doe',
-        bio: 'Student at University of Skedyul',
+        program: 'B.S. in Computer Science',
+        year: '3rd Year',
+        section: 'A-1',
+        school: 'University of Skedyul',
         email: 'alex.doe@skedyul.app',
         phone: '(123) 456-7890',
         location: 'San Francisco, CA',
@@ -154,7 +160,16 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                     <div className="flex justify-between items-center">
                         <div>
                             <h2 className="text-3xl font-bold">{isClient ? profile.name : <Skeleton className="h-8 w-48" />}</h2>
-                            <div className="text-muted-foreground">{isClient ? <div>{profile.bio}</div> : <Skeleton className="h-4 w-64 mt-2" />}</div>
+                            <div className="text-muted-foreground mt-1">
+                                {isClient ? (
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                        <p>{profile.program}</p>
+                                        <p>{profile.year} - {profile.section}</p>
+                                    </div>
+                                ) : (
+                                    <Skeleton className="h-4 w-64 mt-2" />
+                                )}
+                            </div>
                         </div>
                         <Button variant="outline" onClick={() => setIsEditProfileOpen(true)}>Edit Profile</Button>
                     </div>
@@ -166,10 +181,15 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                         <Card>
                             <CardContent className="pt-6">
                                 <h3 className="font-semibold mb-4">About Me</h3>
-                                <div className="text-sm text-muted-foreground mb-4">
-                                    {isClient ? <div>{profile.bio}</div> : <Skeleton className="h-4 w-full" />}
-                                </div>
                                 <div className="space-y-3 text-sm">
+                                    <div className="flex items-center">
+                                        <School className="w-4 h-4 mr-2 text-muted-foreground" />
+                                        <span>{isClient ? profile.school : <Skeleton className="h-4 w-40" />}</span>
+                                    </div>
+                                    <div className="flex items-center">
+                                        <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
+                                        <span>{isClient ? profile.location : <Skeleton className="h-4 w-24" />}</span>
+                                    </div>
                                     <div className="flex items-center">
                                         <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
                                         <span>{isClient ? profile.email : <Skeleton className="h-4 w-40" />}</span>
@@ -177,10 +197,6 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                                     <div className="flex items-center">
                                         <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
                                         <span>{isClient ? profile.phone : <Skeleton className="h-4 w-32" />}</span>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>{isClient ? profile.location : <Skeleton className="h-4 w-24" />}</span>
                                     </div>
                                 </div>
                             </CardContent>
@@ -214,5 +230,3 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
         </div>
     );
 }
-
-    
