@@ -4,7 +4,7 @@
 import { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Mail, Phone, MapPin, Camera, ArrowLeft } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Camera, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -82,15 +82,14 @@ export default function ProfilePage() {
                 <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="absolute left-2 top-1/2 -translate-y-1/2" 
+                    className="absolute left-2 top-1/2 -translate-y-1/2 md:left-4" 
                     onClick={() => router.back()}
                     aria-label="Go back"
                 >
-                    <ArrowLeft className="w-5 h-5" />
+                    <ChevronLeft className="w-6 h-6" />
                 </Button>
-                <div className="text-center">
+                <div className="flex flex-col items-center">
                     <h1 className="text-xl font-bold font-headline">Profile</h1>
-                    <p className="text-sm text-muted-foreground">Manage your profile information.</p>
                 </div>
             </header>
             <main className="flex-1 overflow-auto bg-muted/40">
@@ -215,3 +214,5 @@ export default function ProfilePage() {
         </div>
     );
 }
+
+    
