@@ -47,14 +47,22 @@ export default function CalendarPage() {
     );
       
     const dayOfWeek = daysOfWeek[(getDay(date) + 6) % 7];
-    const scheduleForDay: ScheduleItem[] = schedule.filter(
-      (item) => item.day === dayOfWeek
-    );
+    const scheduleForDay: ScheduleItem[] = schedule.filter(item => {
+        // Show recurring items for the day of the week if they don't have a specific date
+        if (!item.date) {
+            return item.day === dayOfWeek;
+        }
+        // Show items with a specific date if it matches
+        return isSameDay(parseISO(item.date), date);
+    });
     
     const combinedItems = [...tasksForDay, ...scheduleForDay].sort((a, b) => {
-        const timeA = 'startTime' in a ? a.startTime : '00:00';
-        const timeB = 'startTime' in b ? b.startTime : '00:00';
-        return timeA.localeCompare(timeB);
+        const timeA = 'startTime' in a && a.startTime ? a.startTime : '00:00';
+        const timeB = 'startTime' in b && b.startTime ? b.startTime : '00:00';
+        if (timeA && timeB) {
+            return timeA.localeCompare(timeB);
+        }
+        return 0;
     });
 
     setSelectedDayItems(combinedItems);
@@ -66,6 +74,10 @@ export default function CalendarPage() {
             task.id === id ? { ...task, completed: !task.completed } : task
         )
     );
+  };
+
+  const handleDeleteScheduleItem = (id: string) => {
+    setSchedule(currentSchedule => currentSchedule.filter(item => item.id !== id));
   };
   
   if (!isClient) {
@@ -112,7 +124,7 @@ export default function CalendarPage() {
                                 'title' in item ? (
                                     <CalendarTaskItemCard key={`task-${item.id}`} task={item} onToggleComplete={handleToggleTaskComplete} />
                                 ) : (
-                                    <ScheduleItemCard key={`schedule-${item.id}`} item={item} onDelete={() => {}} onEdit={() => {}} />
+                                    <ScheduleItemCard key={`schedule-${item.id}`} item={item} onDelete={handleDeleteScheduleItem} onEdit={setEditingScheduleItem} />
                                 )
                             )
                         ) : (
@@ -135,35 +147,32 @@ export default function CalendarPage() {
 
        {/* Floating Action Button */}
        <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-end gap-4">
-            
-            {isFabOpen && (
-                <div className="flex flex-col items-end gap-4">
-                    <div className="flex items-center gap-3">
-                        <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Event</span>
-                        <Button
-                            onClick={() => { setIsScheduleDialogOpen(true); setEditingScheduleItem(null); setIsFabOpen(false); }}
-                            className="h-12 w-12 rounded-full shadow-lg"
-                            size="icon"
-                            aria-label="Add Event"
-                            title="Add Event"
-                        >
-                            <CalendarIcon className="h-5 w-5" />
-                        </Button>
-                    </div>
-                     <div className="flex items-center gap-3">
-                        <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Reminder</span>
-                        <Button
-                            onClick={() => { setIsTaskDialogOpen(true); setEditingTask(null); setIsFabOpen(false); }}
-                            className="h-12 w-12 rounded-full shadow-lg"
-                            size="icon"
-                            aria-label="Add Reminder"
-                            title="Add Reminder"
-                        >
-                            <Bell className="h-5 w-5" />
-                        </Button>
-                    </div>
+            <div className={cn("flex flex-col items-end gap-4", !isFabOpen && "hidden")}>
+                <div className="flex items-center gap-3">
+                    <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Event</span>
+                    <Button
+                        onClick={() => { setIsScheduleDialogOpen(true); setEditingScheduleItem(null); setIsFabOpen(false); }}
+                        className="h-12 w-12 rounded-full shadow-lg"
+                        size="icon"
+                        aria-label="Add Event"
+                        title="Add Event"
+                    >
+                        <CalendarIcon className="h-5 w-5" />
+                    </Button>
                 </div>
-            )}
+                 <div className="flex items-center gap-3">
+                    <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Reminder</span>
+                    <Button
+                        onClick={() => { setIsTaskDialogOpen(true); setEditingTask(null); setIsFabOpen(false); }}
+                        className="h-12 w-12 rounded-full shadow-lg"
+                        size="icon"
+                        aria-label="Add Reminder"
+                        title="Add Reminder"
+                    >
+                        <Bell className="h-5 w-5" />
+                    </Button>
+                </div>
+            </div>
             <Button
                 onClick={() => setIsFabOpen(!isFabOpen)}
                 className={cn(
@@ -193,8 +202,8 @@ export default function CalendarPage() {
         setSchedule={setSchedule}
         editingItem={editingScheduleItem}
         setEditingItem={setEditingScheduleItem}
+        defaultDate={date}
+        isEventMode={true}
       />
     </div>
   );
-
-  

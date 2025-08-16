@@ -5,6 +5,7 @@ export interface ScheduleItem {
   day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
   startTime: string; // "HH:mm"
   endTime: string; // "HH:mm"
+  date?: string; // YYYY-MM-DD for specific events
   details?: string;
   room?: string;
   teacher?: string;
