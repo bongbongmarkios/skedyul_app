@@ -90,4 +90,3 @@ export function TaskCard({ task, onEdit, onDelete, onToggleComplete }: TaskCardP
     </Card>
   );
 }
-
