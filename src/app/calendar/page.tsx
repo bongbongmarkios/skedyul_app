@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { addDays, format, getDay, isSameDay, parseISO } from 'date-fns';
+import { addDays, format, getDay, isSameDay, parse, parseISO } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -19,7 +19,6 @@ import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 export default function CalendarPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
-  // We keep the schedule state here for the "Add Event" dialog, but won't display it directly.
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
 
   const [isTaskDialogOpen, setIsTaskDialogOpen] = React.useState(false);
@@ -30,7 +29,7 @@ export default function CalendarPage() {
 
   const [isFabOpen, setIsFabOpen] = React.useState(false);
 
-  const [selectedDayItems, setSelectedDayItems] = React.useState<TaskItem[]>([]);
+  const [selectedDayItems, setSelectedDayItems] = React.useState<(TaskItem | ScheduleItem)[]>([]);
   const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
@@ -43,15 +42,23 @@ export default function CalendarPage() {
       return;
     }
     
-    // Filter only tasks that have a due date matching the selected calendar date.
     const tasksForDay: TaskItem[] = tasks.filter(
       (task) => task.dueDate && isSameDay(parseISO(task.dueDate), date)
     );
       
-    // Recurring schedule items are intentionally not displayed here.
-    // This view is for date-specific items only.
-    setSelectedDayItems(tasksForDay);
-  }, [date, tasks, isClient]);
+    const dayOfWeek = daysOfWeek[(getDay(date) + 6) % 7];
+    const scheduleForDay: ScheduleItem[] = schedule.filter(
+      (item) => item.day === dayOfWeek
+    );
+    
+    const combinedItems = [...tasksForDay, ...scheduleForDay].sort((a, b) => {
+        const timeA = 'startTime' in a ? a.startTime : '00:00';
+        const timeB = 'startTime' in b ? b.startTime : '00:00';
+        return timeA.localeCompare(timeB);
+    });
+
+    setSelectedDayItems(combinedItems);
+  }, [date, tasks, schedule, isClient]);
 
   const handleToggleTaskComplete = (id: string) => {
     setTasks(currentTasks => 
@@ -94,7 +101,7 @@ export default function CalendarPage() {
             <Card className="flex flex-col">
                 <CardHeader>
                     <CardTitle>
-                        Tasks for {date ? format(date, 'PPP') : '...'}
+                        Tasks & Events for {date ? format(date, 'PPP') : '...'}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow overflow-hidden">
@@ -102,10 +109,14 @@ export default function CalendarPage() {
                         <div className="space-y-4 pr-6">
                         {selectedDayItems.length > 0 ? (
                             selectedDayItems.map(item =>
-                                <CalendarTaskItemCard key={`task-${item.id}`} task={item} onToggleComplete={handleToggleTaskComplete} />
+                                'title' in item ? (
+                                    <CalendarTaskItemCard key={`task-${item.id}`} task={item} onToggleComplete={handleToggleTaskComplete} />
+                                ) : (
+                                    <ScheduleItemCard key={`schedule-${item.id}`} item={item} onDelete={() => {}} onEdit={() => {}} />
+                                )
                             )
                         ) : (
-                            <p className="text-sm text-muted-foreground">No tasks scheduled for this day.</p>
+                            <p className="text-sm text-muted-foreground">No tasks or events scheduled for this day.</p>
                         )}
                         </div>
                     </ScrollArea>
@@ -123,10 +134,10 @@ export default function CalendarPage() {
       )}
 
        {/* Floating Action Button */}
-       <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col-reverse items-end gap-4">
+       <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-end gap-4">
             
             {isFabOpen && (
-                <div className="flex flex-col-reverse items-end gap-4">
+                <div className="flex flex-col items-end gap-4">
                     <div className="flex items-center gap-3">
                         <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Event</span>
                         <Button
@@ -139,7 +150,7 @@ export default function CalendarPage() {
                             <CalendarIcon className="h-5 w-5" />
                         </Button>
                     </div>
-                    <div className="flex items-center gap-3">
+                     <div className="flex items-center gap-3">
                         <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Reminder</span>
                         <Button
                             onClick={() => { setIsTaskDialogOpen(true); setEditingTask(null); setIsFabOpen(false); }}
@@ -185,4 +196,5 @@ export default function CalendarPage() {
       />
     </div>
   );
-}
+
+  
