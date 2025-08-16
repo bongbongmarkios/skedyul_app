@@ -69,15 +69,15 @@ interface AddScheduleDialogProps {
   isEventMode?: boolean;
 }
 
-const generateColor = (str: string) => {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const c = (hash & 0x00FFFFFF)
-    .toString(16)
-    .toUpperCase();
-  return "#" + "00000".substring(0, 6 - c.length) + c;
+const colorPalette = [
+    '#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5',
+    '#2196F3', '#03A9F4', '#00BCD4', '#009688', '#4CAF50',
+    '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800',
+    '#FF5722', '#795548', '#9E9E9E', '#607D8B'
+];
+
+const getRandomColor = () => {
+  return colorPalette[Math.floor(Math.random() * colorPalette.length)];
 };
 
 export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, editingItem, setEditingItem, defaultDate, isEventMode = false }: AddScheduleDialogProps) {
@@ -142,7 +142,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
       setSchedule(updatedSchedule);
       toast({ title: 'Success', description: 'Schedule item updated.' });
     } else {
-      const newColor = generateColor(data.subject);
+      const newColor = getRandomColor();
       setSchedule([...schedule, { id: uuidv4(), ...dataToSave, color: newColor } as ScheduleItem]);
       toast({ title: 'Success', description: 'Schedule item added.' });
     }
@@ -366,3 +366,4 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     
 
     
+
