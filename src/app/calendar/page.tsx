@@ -123,10 +123,10 @@ export default function CalendarPage() {
       )}
 
        {/* Floating Action Button */}
-       <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col-reverse items-center gap-4">
+       <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col-reverse items-end gap-4">
             
             {isFabOpen && (
-                <div className="flex flex-col-reverse items-center gap-4">
+                <div className="flex flex-col-reverse items-end gap-4">
                     <div className="flex items-center gap-3">
                         <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Add Event</span>
                         <Button
