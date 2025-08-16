@@ -1,4 +1,5 @@
 
+
 export interface ScheduleItem {
   id: string;
   subject: string;
@@ -28,3 +29,11 @@ export interface TaskItem {
 }
 
 export const taskPriorities: TaskItem['priority'][] = ['Low', 'Medium', 'High'];
+
+export interface TeacherItem {
+    id: string;
+    name: string;
+    room: string;
+    email?: string;
+    phone?: string;
+}
