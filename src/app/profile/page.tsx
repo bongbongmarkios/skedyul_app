@@ -8,38 +8,51 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ImageCropDialog } from '@/components/profile/image-crop-dialog';
 
 export default function ProfilePage() {
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const coverInputRef = useRef<HTMLInputElement>(null);
     const [isClient, setIsClient] = useState(false);
+    
+    // State for cropping
+    const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+    const [cropAspect, setCropAspect] = useState(1);
+    const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
+    const [cropTarget, setCropTarget] = useState<'profile' | 'cover' | null>(null);
+
+    const profileInputRef = useRef<HTMLInputElement>(null);
+    const coverInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         setIsClient(true);
     }, []);
 
-    const handleProfilePicChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, target: 'profile' | 'cover', aspect: number) => {
         const file = event.target.files?.[0];
         if (file) {
             const reader = new FileReader();
             reader.onload = (e) => {
-                setProfilePic(e.target?.result as string);
+                setCropImageSrc(e.target?.result as string);
+                setCropTarget(target);
+                setCropAspect(aspect);
+                setIsCropDialogOpen(true);
             };
             reader.readAsDataURL(file);
         }
+        // Reset file input to allow re-selection of the same file
+        event.target.value = '';
     };
-    
-    const handleCoverPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-         const file = event.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                setCoverPhoto(e.target?.result as string);
-            };
-            reader.readAsDataURL(file);
+
+    const handleCropComplete = (croppedImageUrl: string) => {
+        if (cropTarget === 'profile') {
+            setProfilePic(croppedImageUrl);
+        } else if (cropTarget === 'cover') {
+            setCoverPhoto(croppedImageUrl);
         }
+        setIsCropDialogOpen(false);
+        setCropImageSrc(null);
+        setCropTarget(null);
     };
 
     return (
@@ -61,7 +74,7 @@ export default function ProfilePage() {
                                 objectFit="cover"
                                 className="w-full h-full"
                                 data-ai-hint="abstract background"
-                                key={coverPhoto}
+                                key={coverPhoto || 'cover-placeholder'}
                             />
                         )}
                          <button onClick={() => coverInputRef.current?.click()} className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -80,10 +93,10 @@ export default function ProfilePage() {
                                     objectFit="cover"
                                     className="rounded-full"
                                     data-ai-hint="person portrait"
-                                    key={profilePic}
+                                    key={profilePic || 'profile-placeholder'}
                                 />
                              )}
-                            <button onClick={() => fileInputRef.current?.click()} className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onClick={() => profileInputRef.current?.click()} className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                 <Camera className="w-8 h-8 text-white" />
                             </button>
                         </div>
@@ -92,15 +105,15 @@ export default function ProfilePage() {
                 
                 <input
                     type="file"
-                    ref={fileInputRef}
-                    onChange={handleProfilePicChange}
+                    ref={profileInputRef}
+                    onChange={(e) => handleFileChange(e, 'profile', 1 / 1)}
                     accept="image/*"
                     className="hidden"
                 />
                  <input
                     type="file"
                     ref={coverInputRef}
-                    onChange={handleCoverPhotoChange}
+                    onChange={(e) => handleFileChange(e, 'cover', 16 / 6)}
                     accept="image/*"
                     className="hidden"
                 />
@@ -154,6 +167,13 @@ export default function ProfilePage() {
                     </div>
                 </div>
             </main>
+            <ImageCropDialog
+                isOpen={isCropDialogOpen}
+                onClose={() => setIsCropDialogOpen(false)}
+                imageSrc={cropImageSrc}
+                aspect={cropAspect}
+                onCropComplete={handleCropComplete}
+            />
         </div>
     );
 }
