@@ -38,7 +38,7 @@ export function TeacherCard({ teacher, onEdit, onDelete }: TeacherCardProps) {
     <Card className="flex flex-col h-full transition-all duration-200">
       <CardHeader className="flex flex-row items-center gap-4">
         <Avatar className="w-12 h-12">
-            <AvatarImage src={`https://api.dicebear.com/8.x/initials/svg?seed=${teacher.name}`} alt={teacher.name} />
+            <AvatarImage src={teacher.avatarUrl || `https://api.dicebear.com/8.x/initials/svg?seed=${teacher.name}`} alt={teacher.name} />
             <AvatarFallback>{getInitials(teacher.name)}</AvatarFallback>
         </Avatar>
         <div>

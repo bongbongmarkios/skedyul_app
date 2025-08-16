@@ -36,4 +36,5 @@ export interface TeacherItem {
     room: string;
     email?: string;
     phone?: string;
+    avatarUrl?: string | null;
 }
