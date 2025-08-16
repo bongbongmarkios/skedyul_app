@@ -113,7 +113,7 @@ export function EditProfileDialog({ isOpen, setIsOpen, profile, setProfile }: Ed
                         <FormItem>
                         <FormLabel>Year</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g. 3rd Year" {...field} />
+                            <Input placeholder="e.g. 3rd" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>

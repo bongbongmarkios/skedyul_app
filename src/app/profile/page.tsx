@@ -40,7 +40,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
     const [profile, setProfile] = useLocalStorage<UserProfile>('userProfile', {
         name: 'Alex Doe',
         program: 'B.S. in Computer Science',
-        year: '3rd Year',
+        year: '3rd',
         section: 'A-1',
         school: 'University of Skedyul',
         email: 'alex.doe@skedyul.app',
@@ -218,7 +218,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                                 {isClient ? (
                                     <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:gap-x-4 gap-y-1">
                                         <div className="font-medium">{profile.program}</div>
-                                        <div>{profile.year} - {profile.section}</div>
+                                        <div>{profile.year} Year - {profile.section}</div>
                                     </div>
                                 ) : (
                                     <div className="space-y-2">
