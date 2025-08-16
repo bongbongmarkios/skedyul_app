@@ -1,5 +1,5 @@
 // src/components/timetable/timetable-view.tsx
-'use client';
+'use-client';
 
 import { useState, useMemo, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
@@ -12,15 +12,20 @@ import { PlusCircle } from 'lucide-react';
 import { getDay } from 'date-fns';
 import { ScrollArea } from '../ui/scroll-area';
 
+const getToday = () => {
+  const todayIndex = (getDay(new Date()) + 6) % 7; // Monday is 0
+  return daysOfWeek[todayIndex];
+};
+
 export function TimetableView() {
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ScheduleItem | null>(null);
   
-  const [selectedDay, setSelectedDay] = useState<ScheduleItem['day']>(() => {
-    const todayIndex = (getDay(new Date()) + 6) % 7; // Monday is 0
-    return daysOfWeek[todayIndex];
-  });
+  const [selectedDay, setSelectedDay] = useLocalStorage<ScheduleItem['day']>(
+    'selectedDay',
+    getToday()
+  );
   
   const handleEdit = (item: ScheduleItem) => {
     setEditingItem(item);
