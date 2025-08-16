@@ -1,10 +1,41 @@
 
+'use client';
+
+import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { User, Mail, Phone, MapPin } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import useLocalStorage from '@/hooks/use-local-storage';
 
 export default function ProfilePage() {
+    const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
+    const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const coverInputRef = useRef<HTMLInputElement>(null);
+
+    const handleProfilePicChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                setProfilePic(e.target?.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    
+    const handleCoverPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+         const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                setCoverPhoto(e.target?.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     return (
         <div className="flex flex-col h-full">
             <header className="p-4 border-b">
@@ -13,29 +44,50 @@ export default function ProfilePage() {
             </header>
             <main className="flex-1 overflow-auto bg-muted/40">
                 <div className="relative">
-                    <div className="h-48 md:h-64 w-full bg-primary/20 relative">
+                    <div className="h-48 md:h-64 w-full bg-primary/20 relative group">
                         <Image
-                            src="https://placehold.co/1200x400.png"
+                            src={coverPhoto || "https://placehold.co/1200x400.png"}
                             alt="Cover photo"
                             layout="fill"
                             objectFit="cover"
                             className="w-full h-full"
                             data-ai-hint="abstract background"
                         />
+                         <button onClick={() => coverInputRef.current?.click()} className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Camera className="w-8 h-8 text-white" />
+                        </button>
                     </div>
                     <div className="absolute -bottom-16 left-8">
-                        <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-background border-4 border-background shadow-lg relative">
+                        <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-background border-4 border-background shadow-lg relative group">
                              <Image
-                                src="https://placehold.co/160x160.png"
+                                src={profilePic || "https://placehold.co/160x160.png"}
                                 alt="Profile picture"
                                 layout="fill"
                                 objectFit="cover"
                                 className="rounded-full"
                                 data-ai-hint="person portrait"
                             />
+                            <button onClick={() => fileInputRef.current?.click()} className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Camera className="w-8 h-8 text-white" />
+                            </button>
                         </div>
                     </div>
                 </div>
+                
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleProfilePicChange}
+                    accept="image/*"
+                    className="hidden"
+                />
+                 <input
+                    type="file"
+                    ref={coverInputRef}
+                    onChange={handleCoverPhotoChange}
+                    accept="image/*"
+                    className="hidden"
+                />
 
                 {/* Profile Header */}
                 <div className="pt-20 px-8 pb-4 border-b">
