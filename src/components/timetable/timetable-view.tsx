@@ -9,18 +9,8 @@ import { AddScheduleDialog } from './add-schedule-dialog';
 import { ScheduleItemCard } from './schedule-item-card';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
-import { format, getDay } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { getDay } from 'date-fns';
 import { ScrollArea } from '../ui/scroll-area';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { useIsMobile } from '@/hooks/use-mobile';
-
 
 export function TimetableView() {
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
@@ -63,7 +53,7 @@ export function TimetableView() {
   };
 
   return (
-    <div className="bg-card p-2 sm:p-4 rounded-lg shadow-sm flex flex-col h-full">
+    <div className="bg-card p-2 sm:p-4 rounded-lg shadow-sm flex flex-col h-full relative">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
         
         <div className="flex w-full items-center gap-1 sm:gap-2 overflow-x-auto pb-2">
@@ -74,16 +64,12 @@ export function TimetableView() {
                     onClick={() => setSelectedDay(day)}
                     className="shrink-0 text-xs sm:text-sm px-2 sm:px-4"
                 >
+                    <span className="sm:hidden">{dayAbbreviations[day]}</span>
                     <span className="hidden sm:inline">{day}</span>
-                    <span className="inline sm:hidden">{dayAbbreviations[day]}</span>
                 </Button>
             ))}
         </div>
         
-        <Button onClick={handleOpenAddDialog} className="w-full sm:w-auto shrink-0">
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Item
-        </Button>
       </div>
 
       <ScrollArea className="flex-1">
@@ -102,12 +88,21 @@ export function TimetableView() {
             ) : (
                 <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
                     <p className="text-lg font-semibold">No events scheduled for {selectedDay}.</p>
-                    <p>Click "Add Item" to add a new event to your schedule.</p>
+                    <p>Click the button below to add a new event.</p>
                 </div>
             )}
         </div>
       </ScrollArea>
       
+      <Button 
+        onClick={handleOpenAddDialog} 
+        className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50"
+        size="icon"
+        aria-label="Add schedule item"
+      >
+        <PlusCircle className="h-6 w-6" />
+      </Button>
+
       <AddScheduleDialog
         isOpen={isDialogOpen}
         setIsOpen={setIsDialogOpen}
