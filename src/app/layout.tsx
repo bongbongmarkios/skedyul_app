@@ -3,6 +3,7 @@ import './globals.css';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import { MainSidebar } from '@/components/layout/main-sidebar';
 import { Toaster } from '@/components/ui/toaster';
+import { BottomNavbar } from '@/components/layout/bottom-navbar';
 
 export const metadata: Metadata = {
   title: 'Skedyul App',
@@ -26,7 +27,10 @@ export default function RootLayout({
           <Sidebar>
             <MainSidebar />
           </Sidebar>
-          <SidebarInset>{children}</SidebarInset>
+          <SidebarInset>
+            <div className="pb-20 md:pb-0">{children}</div>
+          </SidebarInset>
+          <BottomNavbar />
         </SidebarProvider>
         <Toaster />
       </body>

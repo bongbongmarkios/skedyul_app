@@ -10,13 +10,14 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from '@/components/ui/sidebar';
-import { CalendarDays, Wand2, Settings, School } from 'lucide-react';
+import { CalendarDays, Wand2, Settings, School, ListTodo } from 'lucide-react';
 
 export function MainSidebar() {
   const pathname = usePathname();
 
   const menuItems = [
     { href: '/', label: 'Timetable', icon: CalendarDays },
+    { href: '/tasks', label: 'Tasks', icon: ListTodo },
     { href: '/optimize', label: 'AI Optimizer', icon: Wand2 },
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
