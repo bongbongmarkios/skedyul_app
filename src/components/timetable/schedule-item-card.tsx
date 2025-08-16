@@ -39,6 +39,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
 
   useEffect(() => {
     const now = new Date();
+    // We have to set a date, so we use today. This is fine because we only care about time diffs.
     const startTime = parse(item.startTime, 'HH:mm', now);
     const endTime = parse(item.endTime, 'HH:mm', now);
 
@@ -85,25 +86,25 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
       className="rounded-lg flex text-white shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden"
       style={{ backgroundColor: item.color }}
     >
-        <div className="p-3 w-24 flex flex-col items-center justify-center text-center bg-black bg-opacity/20 shrink-0">
-            <p className="text-xs opacity-80 mb-1">Duration</p>
-            <p className="font-bold text-lg">{formatDuration(durationMinutes)}</p>
-            <div className="w-full h-px bg-white/30 my-2"></div>
-            <p className="text-xs opacity-80 mb-1">Starts In</p>
+        <div className="p-2 w-20 flex flex-col items-center justify-center text-center bg-black bg-opacity/20 shrink-0">
+            <p className="text-xs opacity-80">Duration</p>
+            <p className="font-bold text-base mb-1">{formatDuration(durationMinutes)}</p>
+            <div className="w-full h-px bg-white/30 my-1"></div>
+            <p className="text-xs opacity-80">Starts In</p>
             {isDone ? (
-                 <div className="flex items-center gap-1.5 font-semibold text-sm">
-                    <CheckCircle className="w-4 h-4"/>
+                 <div className="flex items-center gap-1 font-semibold text-xs">
+                    <CheckCircle className="w-3.5 h-3.5"/>
                     <span>Done</span>
                 </div>
             ) : (
-                <p className="font-mono font-semibold text-sm tracking-tighter">{countdown}</p>
+                <p className="font-mono font-semibold text-xs tracking-tighter">{countdown}</p>
             )}
         </div>
         <div
             className="p-3 flex flex-col h-full flex-grow cursor-pointer"
             onClick={() => setIsExpanded(!isExpanded)}
         >
-            <div className="flex-grow space-y-1.5">
+            <div className="flex-grow space-y-1">
                 <div className="flex justify-between items-start">
                     <h3 className="font-bold text-base truncate pr-2">{item.subject}</h3>
                     <ChevronDown className={cn("w-5 h-5 shrink-0 transition-transform duration-300", isExpanded && "rotate-180")} />
