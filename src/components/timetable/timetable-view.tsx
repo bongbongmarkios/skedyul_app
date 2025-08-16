@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import type { ScheduleItem } from '@/lib/types';
 import { daysOfWeek } from '@/lib/types';
@@ -98,12 +98,12 @@ export function TimetableView() {
         
         {/* Time slots and grid lines */}
         {timeSlots.map((time, index) => (
-          <>
-            <div key={time} className="text-xs text-muted-foreground text-right pr-2 -translate-y-2">
+          <React.Fragment key={time}>
+            <div className="text-xs text-muted-foreground text-right pr-2 -translate-y-2">
               {time.endsWith('00') && time}
             </div>
-            <div key={`${time}-grid`} className="col-span-7 border-t border-dashed" style={{gridColumn: '2 / 9', gridRow: index+1}} />
-          </>
+            <div className="col-span-7 border-t border-dashed" style={{gridColumn: '2 / 9', gridRow: index+1}} />
+          </React.Fragment>
         ))}
 
         {/* Schedule items */}
