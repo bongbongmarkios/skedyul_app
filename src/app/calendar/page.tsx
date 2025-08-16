@@ -5,22 +5,15 @@ import * as React from 'react';
 import { addDays, format, getDay, isSameDay, parseISO } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { ScheduleItem, daysOfWeek, TaskItem } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { CalendarTaskItemCard } from '@/components/calendar/calendar-task-item-card';
 
-type CalendarDisplayItem = 
-    | { type: 'event'; data: ScheduleItem }
-    | { type: 'task'; data: TaskItem };
-
-
 export default function CalendarPage() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
-  const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
-  const [selectedDayItems, setSelectedDayItems] = React.useState<CalendarDisplayItem[]>([]);
+  const [selectedDayItems, setSelectedDayItems] = React.useState<TaskItem[]>([]);
   const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
@@ -33,35 +26,12 @@ export default function CalendarPage() {
       return;
     }
 
-    // Get schedule items for the day of the week
-    const dayName = daysOfWeek[(getDay(date) + 6) % 7];
-    const eventsForDay: CalendarDisplayItem[] = schedule
-      .filter((item) => item.day === dayName)
-      .map(item => ({ type: 'event', data: item }));
-
     // Get tasks for the specific date
-    const tasksForDay: CalendarDisplayItem[] = tasks
-      .filter((task) => task.dueDate && isSameDay(parseISO(task.dueDate), date))
-      .map(task => ({ type: 'task', data: task }));
-
-    const combinedItems = [...eventsForDay, ...tasksForDay];
-    
-    combinedItems.sort((a, b) => {
-        const timeA = a.type === 'event' ? a.data.startTime : '00:00'; // Tasks can be considered all-day
-        const timeB = b.type === 'event' ? b.data.startTime : '00:00';
-        return timeA.localeCompare(timeB);
-    });
+    const tasksForDay: TaskItem[] = tasks
+      .filter((task) => task.dueDate && isSameDay(parseISO(task.dueDate), date));
       
-    setSelectedDayItems(combinedItems);
-  }, [date, schedule, tasks, isClient]);
-
-  const handleDeleteScheduleItem = (id: string) => {
-    setSchedule(schedule.filter((item) => item.id !== id));
-  };
-  
-  const handleEditScheduleItem = (item: ScheduleItem) => {
-    console.log("Editing is best done from the Timetable view.", item);
-  };
+    setSelectedDayItems(tasksForDay);
+  }, [date, tasks, isClient]);
 
   const handleToggleTaskComplete = (id: string) => {
     setTasks(currentTasks => 
@@ -104,22 +74,18 @@ export default function CalendarPage() {
             <Card className="flex flex-col">
                 <CardHeader>
                     <CardTitle>
-                        Schedule for {date ? format(date, 'PPP') : '...'}
+                        Tasks & Events for {date ? format(date, 'PPP') : '...'}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow overflow-hidden">
                     <ScrollArea className="h-full">
                         <div className="space-y-4 pr-6">
                         {selectedDayItems.length > 0 ? (
-                            selectedDayItems.map(item => {
-                                if (item.type === 'event') {
-                                    return <ScheduleItemCard key={`event-${item.data.id}`} item={item.data} onDelete={handleDeleteScheduleItem} onEdit={handleEditScheduleItem} />
-                                } else {
-                                    return <CalendarTaskItemCard key={`task-${item.data.id}`} task={item.data} onToggleComplete={handleToggleTaskComplete} />
-                                }
-                            })
+                            selectedDayItems.map(task => (
+                                <CalendarTaskItemCard key={`task-${task.id}`} task={task} onToggleComplete={handleToggleTaskComplete} />
+                            ))
                         ) : (
-                            <p className="text-sm text-muted-foreground">No events or tasks scheduled for this day.</p>
+                            <p className="text-sm text-muted-foreground">No tasks or events scheduled for this day.</p>
                         )}
                         </div>
                     </ScrollArea>
