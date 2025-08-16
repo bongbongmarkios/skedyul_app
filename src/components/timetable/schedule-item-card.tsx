@@ -24,11 +24,15 @@ const formatDuration = (minutes: number) => {
 }
 
 const formatCountdown = (seconds: number) => {
-    if (seconds < 0) return 'In Progress';
+    if (seconds < 0) return '00:00:00';
     const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
     const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
     const s = (seconds % 60).toString().padStart(2, '0');
-    return `${h}:${m}:${s}`;
+    
+    if (h !== '00') {
+      return `${h}:${m}:${s}`;
+    }
+    return `${m}:${s}`;
 }
 
 const statusDisplay = (status: 'upcoming' | 'in-progress' | 'done', countdown: string) => {
@@ -54,6 +58,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<'upcoming' | 'in-progress' | 'done'>('upcoming');
   const [countdown, setCountdown] = useState('');
+  const [remainingTime, setRemainingTime] = useState('');
   const [progressColor, setProgressColor] = useState('#77A1D3'); // Muted Blue for upcoming
 
   const durationMinutes = useMemo(() => differenceInMinutes(
@@ -72,16 +77,19 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
       const totalDurationSecs = differenceInSeconds(endTime, startTime);
       const secondsUntilStart = differenceInSeconds(startTime, now);
       const secondsSinceStart = differenceInSeconds(now, startTime);
+      const secondsUntilEnd = differenceInSeconds(endTime, now);
 
       if (isFuture(startTime)) {
         setStatus('upcoming');
         setProgress(0);
         setCountdown(formatCountdown(secondsUntilStart));
+        setRemainingTime('');
         setProgressColor('#77A1D3'); // Muted Blue
       } else if (isPast(endTime)) {
         setStatus('done');
         setProgress(100);
         setCountdown('Done');
+        setRemainingTime('');
         setProgressColor('#E57373'); // Red
         clearInterval(timer);
       } else { // In progress
@@ -89,6 +97,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         const elapsedPercentage = Math.min(100, (secondsSinceStart / totalDurationSecs) * 100);
         setProgress(elapsedPercentage);
         setCountdown('In Progress');
+        setRemainingTime(formatCountdown(secondsUntilEnd));
         setProgressColor('#81C784'); // Green
       }
     }, 1000);
@@ -143,8 +152,17 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                   />
               </svg>
               <div className="z-10 flex flex-col items-center">
-                  <p className="text-xs opacity-80">Duration</p>
-                  <p className="font-bold text-sm">{formatDuration(durationMinutes)}</p>
+                  {status === 'in-progress' ? (
+                    <>
+                      <p className="text-xs opacity-80">Remaining</p>
+                      <p className="font-bold text-sm font-mono">{remainingTime}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs opacity-80">Duration</p>
+                      <p className="font-bold text-sm">{formatDuration(durationMinutes)}</p>
+                    </>
+                  )}
               </div>
             </div>
            <p className="text-xs opacity-80 mt-1">{status === 'upcoming' ? 'Starts In' : 'Status'}</p>
