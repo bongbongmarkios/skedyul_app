@@ -126,7 +126,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
   }, [editingItem, form, isOpen, defaultDate]);
 
   const onSubmit = (data: ScheduleFormValues) => {
-    const dataToSave = { ...data, day: daysOfWeek[(getDay(new Date(data.date!)) + 6) % 7] };
+    const dataToSave = { ...data, day: isEventMode && data.date ? daysOfWeek[(getDay(new Date(data.date)) + 6) % 7] : data.day };
     if (editingItem) {
       const updatedSchedule = schedule.map((item) =>
         item.id === editingItem.id ? { ...item, ...dataToSave } : item
@@ -266,18 +266,16 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Teacher (Optional)</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select a teacher" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                    {teachers.map(teacher => (
-                                        <SelectItem key={teacher.id} value={teacher.name}>{teacher.name}</SelectItem>
-                                    ))}
-                                    </SelectContent>
-                                </Select>
+                                <FormControl>
+                                    <>
+                                        <Input list="teacher-suggestions" placeholder="Select or type teacher" {...field} />
+                                        <datalist id="teacher-suggestions">
+                                            {teachers.map(teacher => (
+                                                <option key={teacher.id} value={teacher.name} />
+                                            ))}
+                                        </datalist>
+                                    </>
+                                </FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )}
@@ -356,5 +354,3 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     </Dialog>
   );
 }
-
-    
