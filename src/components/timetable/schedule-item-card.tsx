@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { ScheduleItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Edit, Trash2, Clock, StickyNote, User, MapPin, Info, BookOpen, ChevronDown, Hourglass, CheckCircle } from 'lucide-react';
@@ -48,52 +48,6 @@ const statusDisplay = (status: 'upcoming' | 'in-progress' | 'done', countdown: s
       )
   }
 }
-
-const ProgressCircle = ({ progress, color }: { progress: number; color: string;}) => {
-  const strokeWidth = 5;
-  const radius = 38;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progress / 100) * circumference;
-
-  return (
-    <div className="relative w-24 h-24 flex items-center justify-center text-center">
-        <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 100 100">
-            {/* Background circle */}
-            <circle
-                className="text-white/20"
-                stroke="currentColor"
-                strokeWidth={strokeWidth}
-                fill="transparent"
-                r={radius}
-                cx="50"
-                cy="50"
-            />
-            {/* Progress circle */}
-            <circle
-                className="transition-all duration-500"
-                stroke={color}
-                strokeWidth={strokeWidth}
-                strokeLinecap="round"
-                fill="transparent"
-                r={radius}
-                cx="50"
-                cy="50"
-                style={{
-                    strokeDasharray: circumference,
-                    strokeDashoffset,
-                    transform: 'rotate(-90deg)',
-                    transformOrigin: '50% 50%',
-                }}
-            />
-        </svg>
-        <div className="z-10 flex flex-col items-center">
-          <p className="text-xs opacity-80">Duration</p>
-          <p className="font-bold text-sm">{formatDuration(differenceInMinutes(new Date(0,0,0,0,0,0), new Date(0,0,0,0,0,0)))}</p>
-        </div>
-    </div>
-  );
-};
-
 
 export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
