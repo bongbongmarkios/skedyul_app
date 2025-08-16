@@ -137,12 +137,12 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
 
     if (editingItem) {
       const updatedSchedule = schedule.map((item) =>
-        item.id === editingItem.id ? { ...item, ...dataToSave } as ScheduleItem : item
+        item.id === editingItem.id ? { ...item, ...dataToSave, color: data.color || item.color } as ScheduleItem : item
       );
       setSchedule(updatedSchedule);
       toast({ title: 'Success', description: 'Schedule item updated.' });
     } else {
-      const newColor = data.color || generateColor(data.subject);
+      const newColor = generateColor(data.subject);
       setSchedule([...schedule, { id: uuidv4(), ...dataToSave, color: newColor } as ScheduleItem]);
       toast({ title: 'Success', description: 'Schedule item added.' });
     }
@@ -335,19 +335,21 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                         </div>
                       </>
                     )}
-                    <FormField
-                        control={form.control}
-                        name="color"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Color</FormLabel>
-                            <FormControl>
-                                <Input type="color" {...field} value={field.value ?? '#000000'} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
+                    {editingItem && (
+                        <FormField
+                            control={form.control}
+                            name="color"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Color</FormLabel>
+                                <FormControl>
+                                    <Input type="color" {...field} value={field.value ?? '#000000'} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
                         />
+                    )}
                     
                     <DialogFooter className="pt-4 p-0">
                         <Button type="submit">{editingItem ? 'Save Changes' : `Add ${isEventMode ? 'Event' : 'Item'}`}</Button>
