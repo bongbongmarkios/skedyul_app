@@ -1,5 +1,5 @@
 // src/components/timetable/timetable-view.tsx
-'use-client';
+'use client';
 
 import { useState, useMemo, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
