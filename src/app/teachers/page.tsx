@@ -9,7 +9,7 @@ import { AddTeacherDialog } from '@/components/teachers/add-teacher-dialog';
 import { TeacherItem } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
 
-export default function TeachersPage() {
+export default function TeachersPage({ params, searchParams }: { params: any, searchParams: any }) {
   const [teachers, setTeachers] = useLocalStorage<TeacherItem[]>('teachers', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTeacher, setEditingTeacher] = useState<TeacherItem | null>(null);

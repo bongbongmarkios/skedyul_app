@@ -21,7 +21,7 @@ export interface UserProfile {
     location: string;
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ params, searchParams }: { params: any, searchParams: any }) {
     const router = useRouter();
     const [profile, setProfile] = useLocalStorage<UserProfile>('userProfile', {
         name: 'Alex Doe',
@@ -154,7 +154,7 @@ export default function ProfilePage() {
                     <div className="flex justify-between items-center">
                         <div>
                             <h2 className="text-3xl font-bold">{isClient ? profile.name : <Skeleton className="h-8 w-48" />}</h2>
-                            <div className="text-muted-foreground">{isClient ? <p>{profile.bio}</p> : <Skeleton className="h-4 w-64 mt-2" />}</div>
+                            <div className="text-muted-foreground">{isClient ? <div>{profile.bio}</div> : <Skeleton className="h-4 w-64 mt-2" />}</div>
                         </div>
                         <Button variant="outline" onClick={() => setIsEditProfileOpen(true)}>Edit Profile</Button>
                     </div>
@@ -167,7 +167,7 @@ export default function ProfilePage() {
                             <CardContent className="pt-6">
                                 <h3 className="font-semibold mb-4">About Me</h3>
                                 <div className="text-sm text-muted-foreground mb-4">
-                                    {isClient ? <p>{profile.bio}</p> : <Skeleton className="h-4 w-full" />}
+                                    {isClient ? <div>{profile.bio}</div> : <Skeleton className="h-4 w-full" />}
                                 </div>
                                 <div className="space-y-3 text-sm">
                                     <div className="flex items-center">

@@ -9,7 +9,7 @@ import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
 import { TaskItem } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
 
-export default function TasksPage() {
+export default function TasksPage({ params, searchParams }: { params: any, searchParams: any }) {
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);

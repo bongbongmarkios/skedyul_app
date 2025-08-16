@@ -1,7 +1,7 @@
 
 import { TimetableView } from "@/components/timetable/timetable-view";
 
-export default function TimetablePage() {
+export default function TimetablePage({ params, searchParams }: { params: any, searchParams: any }) {
   return (
     <div className="flex flex-col h-full">
       <header className="p-4 border-b">

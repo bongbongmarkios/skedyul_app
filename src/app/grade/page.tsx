@@ -1,5 +1,6 @@
 
-export default function GradePage() {
+
+export default function GradePage({ params, searchParams }: { params: any, searchParams: any }) {
     return (
         <div className="flex flex-col h-full">
             <header className="p-4 border-b">

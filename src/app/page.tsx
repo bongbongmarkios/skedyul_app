@@ -1,7 +1,7 @@
 
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 
-export default function Home() {
+export default function Home({ params, searchParams }: { params: any, searchParams: any }) {
   return (
     <div className="flex flex-col h-full">
       <header className="p-4 border-b">

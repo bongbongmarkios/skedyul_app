@@ -16,7 +16,7 @@ import { Plus, Calendar as CalendarIcon, ListTodo, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 
-export default function CalendarPage() {
+export default function CalendarPage({ params, searchParams }: { params: any, searchParams: any }) {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
@@ -207,3 +207,4 @@ export default function CalendarPage() {
       />
     </div>
   );
+}

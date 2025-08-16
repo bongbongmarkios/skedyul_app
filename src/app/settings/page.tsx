@@ -1,6 +1,7 @@
+
 import { SettingsView } from "@/components/settings/settings-view";
 
-export default function SettingsPage() {
+export default function SettingsPage({ params, searchParams }: { params: any, searchParams: any }) {
     return (
         <div className="flex flex-col h-full">
             <header className="p-4 border-b">

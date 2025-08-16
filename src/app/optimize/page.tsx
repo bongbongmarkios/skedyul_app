@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -7,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { OptimizeForm } from '@/components/optimize/optimize-form';
 import { OptimizedResult } from '@/components/optimize/optimized-result';
 
-export default function OptimizePage() {
+export default function OptimizePage({ params, searchParams }: { params: any, searchParams: any }) {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<OptimizeTimetableOutput | null>(null);
   const { toast } = useToast();
