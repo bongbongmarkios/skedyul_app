@@ -130,14 +130,28 @@ export function SettingsView() {
         reader.readAsText(file);
     };
 
+    const handleBlockedClick = () => {
+        toast({
+            variant: "destructive",
+            title: "Permissions Blocked by Browser",
+            description: "To re-enable notifications, please go to your browser's site settings for this page and change the permission from 'Block' to 'Allow'.",
+            duration: 10000,
+        });
+    };
+
     const renderPermissionStatus = () => {
         switch (notificationPermission) {
             case 'granted':
                 return <Badge variant="default" className="bg-green-500 hover:bg-green-500/90"><BellRing className="mr-2 h-4 w-4" /> Allowed</Badge>;
             case 'denied':
-                return <Badge variant="destructive"><BellOff className="mr-2 h-4 w-4" /> Blocked</Badge>;
+                return <Button variant="destructive" size="sm" onClick={handleBlockedClick} className="h-auto py-1"><BellOff className="mr-2 h-4 w-4" /> Blocked</Button>;
             default:
-                return <Badge variant="secondary"><Bell className="mr-2 h-4 w-4" /> Not Set</Badge>;
+                return (
+                     <Button onClick={handleRequestPermission} variant="outline" size="sm" className="h-auto py-1">
+                        <Bell className="mr-2 h-4 w-4"/>
+                        Enable Notifications
+                    </Button>
+                );
         }
     }
 
@@ -155,18 +169,12 @@ export function SettingsView() {
                                 <p className="font-medium text-sm">Notification Status</p>
                                 {renderPermissionStatus()}
                             </div>
-                            {notificationPermission === 'default' && (
-                                <Button onClick={handleRequestPermission}>
-                                    <Bell className="mr-2 h-4 w-4"/>
-                                    Enable Notifications
-                                </Button>
-                            )}
                             {notificationPermission === 'denied' && (
                                 <Alert>
                                     <AlertTriangle className="h-4 w-4" />
                                     <AlertTitle>Permissions Blocked</AlertTitle>
                                     <AlertDescription>
-                                        You have blocked notifications. To receive alerts, you need to update your browser's site settings for this page.
+                                        You have blocked notifications. To receive alerts, you need to update your browser's site settings for this page. Click the "Blocked" button for more info.
                                     </AlertDescription>
                                 </Alert>
                             )}
@@ -220,3 +228,5 @@ export function SettingsView() {
         </div>
     );
 }
+
+    
