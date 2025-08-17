@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { TaskView } from '@/components/tasks/task-view';
 import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
 import { TaskItem } from '@/lib/types';
@@ -46,7 +46,7 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
         size="icon"
         aria-label="Add task item"
       >
-        <PlusCircle className="h-6 w-6" />
+        <Plus className="h-6 w-6" />
       </Button>
        <AddTaskDialog
         isOpen={isDialogOpen}

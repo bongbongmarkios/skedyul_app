@@ -9,7 +9,7 @@ import { daysOfWeek } from '@/lib/types';
 import { AddScheduleDialog } from './add-schedule-dialog';
 import { ScheduleItemCard } from './schedule-item-card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { getDay } from 'date-fns';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
@@ -116,7 +116,7 @@ export function TimetableView() {
         size="icon"
         aria-label="Add schedule item"
       >
-        <PlusCircle className="h-6 w-6" />
+        <Plus className="h-6 w-6" />
       </Button>
 
       <AddScheduleDialog
