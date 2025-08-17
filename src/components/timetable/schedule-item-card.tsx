@@ -6,7 +6,7 @@ import type { ScheduleItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Edit, Trash2, Clock, StickyNote, User, MapPin, Info, BookOpen, ChevronDown, Hourglass, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { differenceInMinutes, parse, format, differenceInSeconds, isPast, isFuture } from 'date-fns';
+import { differenceInMinutes, parse, format, differenceInSeconds, isPast, isFuture, getDay, addDays } from 'date-fns';
 
 interface ScheduleItemCardProps {
   item: ScheduleItem;
@@ -59,7 +59,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   const [status, setStatus] = useState<'upcoming' | 'in-progress' | 'done'>('upcoming');
   const [countdown, setCountdown] = useState('');
   const [remainingTime, setRemainingTime] = useState('');
-  const [progressColor, setProgressColor] = useState('#77A1D3'); // Muted Blue for upcoming
+  const [progressColor, setProgressColor] = useState('hsl(var(--primary))'); // Muted Blue for upcoming
   const [notificationPermission, setNotificationPermission] = useState('default');
   
   const startingSoonNotified = useRef(false);
@@ -72,6 +72,9 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   }, []);
 
   const playSound = (type: 'start' | 'end') => {
+    if (typeof window.AudioContext === 'undefined' && typeof (window as any).webkitAudioContext === 'undefined') {
+        return;
+    }
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
@@ -117,9 +120,30 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
-      // We have to set a date, so we use today. This is fine because we only care about time diffs.
-      const startTime = parse(item.startTime, 'HH:mm', now);
-      const endTime = parse(item.endTime, 'HH:mm', now);
+      let eventDate = new Date(now);
+
+      if (item.date) {
+        // Event has a specific date
+        eventDate = parse(item.date, 'yyyy-MM-dd', new Date());
+      } else {
+        // It's a recurring weekly event, find the next occurrence
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const itemDayIndex = days.indexOf(item.day);
+        const currentDayIndex = getDay(now);
+
+        let dayDifference = itemDayIndex - currentDayIndex;
+        
+        // If the day is in the past this week, find next week's occurence
+        const tempStartTime = parse(item.startTime, 'HH:mm', new Date());
+        if (dayDifference < 0 || (dayDifference === 0 && now.getHours() * 60 + now.getMinutes() > tempStartTime.getHours() * 60 + tempStartTime.getMinutes())) {
+           dayDifference += 7;
+        }
+
+        eventDate = addDays(now, dayDifference);
+      }
+      
+      const startTime = parse(item.startTime, 'HH:mm', eventDate);
+      const endTime = parse(item.endTime, 'HH:mm', eventDate);
 
       if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
           clearInterval(timer);
@@ -136,15 +160,15 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         showNotification(`${item.subject} starting soon!`, `Your session starts in 10 seconds.`, 'start');
         startingSoonNotified.current = true;
       }
-
+      
       if (isFuture(startTime)) {
         setStatus('upcoming');
         setProgress(0);
         setCountdown(formatCountdown(secondsUntilStart));
         setRemainingTime('');
-        setProgressColor('#77A1D3'); // Muted Blue
+        setProgressColor('hsl(var(--primary))'); // Blue for upcoming
       } else if (isPast(endTime)) {
-        if (!finishedNotified.current) {
+        if (!finishedNotified.current && secondsUntilEnd <= 0 && secondsUntilEnd > -10) {
           showNotification(`${item.subject} finished!`, `Your session has ended.`, 'end');
           finishedNotified.current = true;
         }
@@ -152,8 +176,11 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         setProgress(100);
         setCountdown('Done');
         setRemainingTime('');
-        setProgressColor('#E57373'); // Red
-        clearInterval(timer);
+        setProgressColor('hsl(var(--destructive))'); // Red
+        // Optionally clear interval if it's a one-time event
+        if(item.date){
+           clearInterval(timer);
+        }
       } else { // In progress
         setStatus('in-progress');
         const elapsedPercentage = totalDurationSecs > 0 ? Math.min(100, (secondsSinceStart / totalDurationSecs) * 100) : 0;
@@ -165,7 +192,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [item.startTime, item.endTime, item.subject, notificationPermission]);
+  }, [item.startTime, item.endTime, item.subject, notificationPermission, item.day, item.date]);
 
 
   const handleEditClick = (e: React.MouseEvent) => {
