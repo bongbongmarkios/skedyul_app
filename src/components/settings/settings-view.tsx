@@ -18,6 +18,7 @@ export function SettingsView() {
     const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
     const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
     const [teachers, setTeachers] = useLocalStorage<TeacherItem[]>('teachers', []);
+    const [grades, setGrades] = useLocalStorage<any[]>('grades', []);
     const [profile, setProfile] = useLocalStorage<UserProfile>('userProfile', {} as UserProfile);
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
@@ -53,6 +54,7 @@ export function SettingsView() {
                 schedule,
                 tasks,
                 teachers,
+                grades,
                 profile,
                 profilePic,
                 coverPhoto,
@@ -94,22 +96,24 @@ export function SettingsView() {
                 }
                 const importedData = JSON.parse(text);
                 
-                // Basic validation
                 if (importedData && typeof importedData === 'object') {
                     if (Array.isArray(importedData.schedule)) setSchedule(importedData.schedule);
                     if (Array.isArray(importedData.tasks)) setTasks(importedData.tasks);
                     if (Array.isArray(importedData.teachers)) setTeachers(importedData.teachers);
+                    if (Array.isArray(importedData.grades)) setGrades(importedData.grades);
                     if (importedData.profile) setProfile(importedData.profile);
-                    if (importedData.profilePic) setProfilePic(importedData.profilePic);
-                    if (importedData.coverPhoto) setCoverPhoto(importedData.coverPhoto);
+                    if (typeof importedData.profilePic === 'string' || importedData.profilePic === null) setProfilePic(importedData.profilePic);
+                    if (typeof importedData.coverPhoto === 'string' || importedData.coverPhoto === null) setCoverPhoto(importedData.coverPhoto);
                     
                     toast({
                         title: 'Import Successful',
-                        description: `Your data has been restored.`,
+                        description: `Your data has been restored. The page will now reload.`,
                     });
 
-                    // Force a reload to ensure all components re-render with new data
-                    window.location.reload();
+                    setTimeout(() => {
+                      window.location.reload();
+                    }, 1500);
+
                 } else {
                      throw new Error("Invalid backup format.");
                 }
@@ -117,7 +121,7 @@ export function SettingsView() {
                  toast({
                     variant: 'destructive',
                     title: 'Import Failed',
-                    description: 'The selected file is not a valid backup file.',
+                    description: error instanceof Error ? error.message : 'The selected file is not a valid backup file.',
                 });
             } finally {
                 // Reset file input
