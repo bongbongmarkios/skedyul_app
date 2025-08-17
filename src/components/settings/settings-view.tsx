@@ -3,7 +3,7 @@
 
 import { useRef, useState, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
-import { ScheduleItem, TaskItem, TeacherItem } from '@/lib/types';
+import { ScheduleItem, TaskItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -17,11 +17,10 @@ import type { UserProfile } from '@/app/profile/page';
 export function SettingsView() {
     const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
     const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
-    const [teachers, setTeachers] = useLocalStorage<TeacherItem[]>('teachers', []);
-    const [grades, setGrades] = useLocalStorage<any[]>('grades', []);
     const [profile, setProfile] = useLocalStorage<UserProfile>('userProfile', {} as UserProfile);
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
+    const [grades, setGrades] = useLocalStorage<any[]>('grades', []);
 
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -53,11 +52,10 @@ export function SettingsView() {
             const dataToExport = {
                 schedule,
                 tasks,
-                teachers,
-                grades,
                 profile,
                 profilePic,
                 coverPhoto,
+                grades,
             };
             const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
                 JSON.stringify(dataToExport, null, 2)
@@ -99,11 +97,10 @@ export function SettingsView() {
                 if (importedData && typeof importedData === 'object') {
                     if (Array.isArray(importedData.schedule)) setSchedule(importedData.schedule);
                     if (Array.isArray(importedData.tasks)) setTasks(importedData.tasks);
-                    if (Array.isArray(importedData.teachers)) setTeachers(importedData.teachers);
-                    if (Array.isArray(importedData.grades)) setGrades(importedData.grades);
                     if (importedData.profile) setProfile(importedData.profile);
                     if (typeof importedData.profilePic === 'string' || importedData.profilePic === null) setProfilePic(importedData.profilePic);
                     if (typeof importedData.coverPhoto === 'string' || importedData.coverPhoto === null) setCoverPhoto(importedData.coverPhoto);
+                    if (Array.isArray(importedData.grades)) setGrades(importedData.grades);
                     
                     toast({
                         title: 'Import Successful',

@@ -120,22 +120,23 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
-      let eventDate = new Date(now);
+      let eventDate = new Date();
 
       if (item.date) {
-        // Event has a specific date
-        eventDate = parse(item.date, 'yyyy-MM-dd', new Date());
+        // Event has a specific date, combine with current time to keep it on the correct day
+        const [year, month, day] = item.date.split('-').map(Number);
+        eventDate.setFullYear(year, month - 1, day);
       } else {
         // It's a recurring weekly event, find the next occurrence
-        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        const itemDayIndex = days.indexOf(item.day);
-        const currentDayIndex = getDay(now);
+        const dayMap = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const itemDayIndex = dayMap.indexOf(item.day);
+        const currentDayIndex = (getDay(now) + 6) % 7; // Monday is 0
 
         let dayDifference = itemDayIndex - currentDayIndex;
         
-        // If the day is in the past this week, find next week's occurence
         const tempStartTime = parse(item.startTime, 'HH:mm', new Date());
-        if (dayDifference < 0 || (dayDifference === 0 && now.getHours() * 60 + now.getMinutes() > tempStartTime.getHours() * 60 + tempStartTime.getMinutes())) {
+        // If the day is in the past this week, or it is today but the time has passed, find next week's occurence
+        if (dayDifference < 0 || (dayDifference === 0 && (now.getHours() * 60 + now.getMinutes()) > (tempStartTime.getHours() * 60 + tempStartTime.getMinutes()))) {
            dayDifference += 7;
         }
 
@@ -177,7 +178,6 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         setCountdown('Done');
         setRemainingTime('');
         setProgressColor('hsl(var(--destructive))'); // Red
-        // Optionally clear interval if it's a one-time event
         if(item.date){
            clearInterval(timer);
         }
@@ -192,7 +192,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [item.startTime, item.endTime, item.subject, notificationPermission, item.day, item.date]);
+  }, [item.startTime, item.endTime, item.subject, item.day, item.date, notificationPermission]);
 
 
   const handleEditClick = (e: React.MouseEvent) => {
