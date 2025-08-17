@@ -76,28 +76,32 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         return;
     }
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
+    const playBeep = (freq: number, delay: number, duration: number) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
 
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
 
-    gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-    gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + 0.05);
+        gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.5, audioContext.currentTime + delay + 0.01);
 
-    if (type === 'start') {
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(440, audioContext.currentTime); // A4
-      oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.1);
-    } else {
-      oscillator.type = 'triangle';
-      oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
-      oscillator.frequency.setValueAtTime(440, audioContext.currentTime + 0.1);
+        oscillator.type = type === 'start' ? 'sine' : 'triangle';
+        oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + delay);
+        
+        oscillator.start(audioContext.currentTime + delay);
+        gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + delay + duration);
+        oscillator.stop(audioContext.currentTime + delay + duration);
     }
 
-    oscillator.start(audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.5);
-    oscillator.stop(audioContext.currentTime + 0.5);
+    if (type === 'start') {
+        playBeep(440, 0, 0.1);
+        playBeep(880, 0.15, 0.1);
+    } else {
+        playBeep(880, 0, 0.1);
+        playBeep(440, 0.15, 0.1);
+        playBeep(440, 0.3, 0.1);
+    }
   };
 
 
@@ -132,7 +136,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date();
-      let eventDate = new Date();
+      let eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
       if (item.date) {
         // Event has a specific date, combine with current time to keep it on the correct day
@@ -152,7 +156,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
            dayDifference += 7;
         }
 
-        eventDate = addDays(now, dayDifference);
+        eventDate = addDays(eventDate, dayDifference);
       }
       
       const startTime = parse(item.startTime, 'HH:mm', eventDate);
