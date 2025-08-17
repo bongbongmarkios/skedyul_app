@@ -139,10 +139,23 @@ export function SettingsView() {
         });
     };
 
+    const handleAllowedClick = () => {
+        toast({
+            title: "Permission Already Granted",
+            description: "To disable notifications, please go to your browser's site settings for this page and change the permission from 'Allow' to 'Block'.",
+            duration: 10000,
+        });
+    };
+
+
     const renderPermissionStatus = () => {
         switch (notificationPermission) {
             case 'granted':
-                return <Badge variant="default" className="bg-green-500 hover:bg-green-500/90"><BellRing className="mr-2 h-4 w-4" /> Allowed</Badge>;
+                return (
+                    <Button variant="default" size="sm" onClick={handleAllowedClick} className="h-auto py-1 bg-green-500 hover:bg-green-500/90">
+                        <BellRing className="mr-2 h-4 w-4" /> Allowed
+                    </Button>
+                );
             case 'denied':
                 return <Button variant="destructive" size="sm" onClick={handleBlockedClick} className="h-auto py-1"><BellOff className="mr-2 h-4 w-4" /> Blocked</Button>;
             default:
@@ -183,7 +196,7 @@ export function SettingsView() {
                                     <BellRing className="h-4 w-4" />
                                     <AlertTitle className="text-green-800 dark:text-green-500">All Set!</AlertTitle>
                                     <AlertDescription>
-                                        You will receive notifications for your upcoming and finished schedule items.
+                                        You will receive notifications for your upcoming and finished schedule items. To disable, click the "Allowed" button.
                                     </AlertDescription>
                                 </Alert>
                             )}
