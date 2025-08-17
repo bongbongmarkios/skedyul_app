@@ -103,7 +103,19 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
 
   const showNotification = (title: string, body: string, type: 'start' | 'end') => {
     if (notificationPermission === 'granted') {
-      new Notification(title, { body });
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+            type: 'show-notification',
+            title,
+            options: { body },
+        });
+      } else {
+         try {
+            new Notification(title, { body });
+         } catch(e) {
+            console.error('Error showing notification:', e);
+         }
+      }
       playSound(type);
     }
   };
