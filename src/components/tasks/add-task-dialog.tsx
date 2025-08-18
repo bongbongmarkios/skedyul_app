@@ -48,6 +48,7 @@ interface AddTaskDialogProps {
   setTasks: React.Dispatch<React.SetStateAction<TaskItem[]>>;
   editingTask: TaskItem | null;
   setEditingTask: (item: TaskItem | null) => void;
+  itemType?: 'Task' | 'Reminder';
 }
 
 const colorPalette = [
@@ -62,7 +63,15 @@ const getRandomColor = () => {
 };
 
 
-export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask, setEditingTask }: AddTaskDialogProps) {
+export function AddTaskDialog({ 
+  isOpen, 
+  setIsOpen, 
+  tasks, 
+  setTasks, 
+  editingTask, 
+  setEditingTask, 
+  itemType = 'Task' 
+}: AddTaskDialogProps) {
   const { toast } = useToast();
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskSchema),
@@ -90,12 +99,13 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
   }, [editingTask, form, isOpen]);
 
   const onSubmit = (data: TaskFormValues) => {
+    const itemTypeLower = itemType.toLowerCase();
     if (editingTask) {
       const updatedTasks = tasks.map((task) =>
         task.id === editingTask.id ? { ...task, ...data, color: task.color || getRandomColor() } : task
       );
       setTasks(updatedTasks);
-      toast({ title: 'Success', description: 'Task updated.' });
+      toast({ title: 'Success', description: `${itemType} updated.` });
     } else {
       const newTask: TaskItem = {
         id: uuidv4(),
@@ -103,7 +113,7 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
         color: getRandomColor(),
       };
       setTasks(prevTasks => [newTask, ...prevTasks]);
-      toast({ title: 'Success', description: 'Task added.' });
+      toast({ title: 'Success', description: `${itemType} added.` });
     }
     setIsOpen(false);
     setEditingTask(null);
@@ -118,9 +128,9 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
     }}>
       <SheetContent side="bottom" className="rounded-t-2xl h-[90vh] bg-card/95 backdrop-blur-sm flex flex-col p-0">
         <SheetHeader className="p-4 text-center flex-shrink-0">
-          <SheetTitle>{editingTask ? 'Edit' : 'Add'} Task</SheetTitle>
+          <SheetTitle>{editingTask ? 'Edit' : 'Add'} {itemType}</SheetTitle>
           <SheetDescription>
-            {editingTask ? 'Update the details of your task.' : 'Fill in the details for a new task.'}
+            {editingTask ? `Update the details of your ${itemType.toLowerCase()}.` : `Fill in the details for a new ${itemType.toLowerCase()}.`}
           </SheetDescription>
         </SheetHeader>
         <ScrollArea className="flex-grow">
@@ -202,7 +212,7 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
         </ScrollArea>
         <SheetFooter className="p-4 border-t mt-auto">
             <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
-            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{editingTask ? 'Save Changes' : 'Add Task'}</Button>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{editingTask ? 'Save Changes' : `Add ${itemType}`}</Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

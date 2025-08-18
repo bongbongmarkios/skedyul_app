@@ -194,6 +194,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
         setTasks={setTasks}
         editingTask={editingTask}
         setEditingTask={setEditingTask}
+        itemType="Reminder"
       />
        <AddScheduleDialog
         isOpen={isScheduleDialogOpen}

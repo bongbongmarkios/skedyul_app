@@ -108,6 +108,7 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
         setTasks={setTasks}
         editingTask={editingTask}
         setEditingTask={setEditingTask}
+        itemType="Task"
       />
       <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
         <AlertDialogContent>
