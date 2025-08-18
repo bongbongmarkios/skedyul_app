@@ -152,9 +152,9 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                     <span className="sr-only">Edit Profile</span>
                 </Button>
             </header>
-            <main className="flex-1 overflow-auto bg-background">
+            <main className="flex-1 overflow-auto bg-white">
                 <div className="relative">
-                    <div className="h-48 md:h-64 w-full bg-primary/20 relative group">
+                    <button onClick={() => coverInputRef.current?.click()} className="h-48 md:h-64 w-full bg-primary/20 relative group">
                         {!isClient ? (
                              <Skeleton className="w-full h-full" />
                         ) : (
@@ -168,10 +168,10 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                                 key={coverPhoto || 'cover-placeholder'}
                             />
                         )}
-                         <button onClick={() => coverInputRef.current?.click()} className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                             <Camera className="w-8 h-8 text-white" />
-                        </button>
-                    </div>
+                        </div>
+                    </button>
                     <div className="absolute -bottom-16 left-8">
                          <button onClick={() => profileInputRef.current?.click()} className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-background border-4 border-background shadow-lg relative group overflow-hidden">
                              {!isClient ? (
@@ -313,8 +313,3 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
 
     
 }
-
-    
-
-    
-
