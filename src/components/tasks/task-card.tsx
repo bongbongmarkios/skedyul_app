@@ -44,27 +44,35 @@ const isColorLight = (hexColor?: string): boolean => {
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
   const [isSwiped, setIsSwiped] = useState(false);
   const textColorIsDark = isColorLight(task.color);
 
-  const handlePressStart = (e: React.TouchEvent | React.MouseEvent) => {
-    // Prevent starting a swipe if the click is on the checkbox or an action button
-    if ((e.target as HTMLElement).closest('[data-checkbox-area]') || (e.target as HTMLElement).closest('[data-action-area]')) {
-        return;
-    }
-    longPressTimer.current = setTimeout(() => {
-        setIsSwiped(true);
-    }, 500); // 500ms for long press
+  const handlePressStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handlePressMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
   };
 
   const handlePressEnd = () => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
+    if (touchStartX.current && touchEndX.current) {
+      const diff = touchEndX.current - touchStartX.current;
+      if (diff < -50) { // Swiped left
+        setIsSwiped(true);
+      } else if (diff > 50) { // Swiped right
+        setIsSwiped(false);
+      }
     }
+    touchStartX.current = null;
+    touchEndX.current = null;
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('[data-checkbox-area]') || (e.target as HTMLElement).closest('[data-action-area]')) {
+    if ((e.target as HTMLElement).closest('[data-action-area]') || (e.target as HTMLElement).closest('[data-checkbox-area]')) {
         return;
     }
     if(isSwiped) {
@@ -77,11 +85,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation();
     onToggleComplete(task.id);
-  }
-  
-  const handleBack = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsSwiped(false);
   }
 
   const handleDelete = (e: React.MouseEvent) => {
@@ -102,6 +105,10 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
             task.completed && 'bg-muted/50 '
         )}
         style={{ backgroundColor: task.completed ? undefined : task.color }}
+        onTouchStart={handlePressStart}
+        onTouchMove={handlePressMove}
+        onTouchEnd={handlePressEnd}
+        onClick={handleCardClick}
     >
       <div 
         data-action-area
@@ -122,11 +129,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
             task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-transparent',
             isSwiped && '-translate-x-[128px]' // 64px * 2 buttons
         )}
-        onTouchStart={handlePressStart}
-        onTouchEnd={handlePressEnd}
-        onMouseDown={handlePressStart}
-        onMouseUp={handlePressEnd}
-        onClick={handleCardClick}
       >
         <div className="flex flex-col h-full">
           <CardHeader className="p-4 flex-grow">
