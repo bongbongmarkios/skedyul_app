@@ -148,16 +148,16 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
         <p className="text-muted-foreground">Your calendar view.</p>
       </header>
       <main className="flex-1 overflow-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 h-full">
-            <div className="flex items-center justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full">
+            <div className="p-0 sm:p-4">
                 <Calendar
                     mode="single"
                     selected={date}
                     onSelect={setDate}
-                    className="rounded-md border w-auto"
+                    className="w-full"
                 />
             </div>
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col h-full p-4">
                 <div className="mb-4">
                     <Separator className="mb-4 lg:hidden bg-foreground h-0.5" />
                     <h2 className="text-xl font-bold">
