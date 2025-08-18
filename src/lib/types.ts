@@ -26,6 +26,7 @@ export interface TaskItem {
     priority: 'Low' | 'Medium' | 'High';
     completed: boolean;
     subject?: string; // Link to a schedule subject
+    color?: string;
 }
 
 export const taskPriorities: TaskItem['priority'][] = ['Low', 'Medium', 'High'];

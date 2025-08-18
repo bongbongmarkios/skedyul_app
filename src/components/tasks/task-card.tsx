@@ -84,15 +84,19 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   return (
     <Card 
         className={cn(
-            "h-full transition-all duration-200 relative overflow-hidden", 
-            task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-card'
+            "h-full transition-all duration-200 relative overflow-hidden text-white", 
+            task.completed && 'bg-muted/50 '
         )}
+        style={{ backgroundColor: task.completed ? undefined : task.color }}
     >
       <div 
         data-action-area
         className="absolute top-0 right-0 h-full flex items-center justify-center transition-transform duration-300"
         style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(100% + 1px))` }}
       >
+        <Button variant="ghost" size="icon" className="w-16 h-full rounded-none hover:bg-white/20" onClick={handleBack}>
+            <ChevronRight className="w-5 h-5"/>
+        </Button>
         <Button variant="default" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600" onClick={handleEdit}>
             <Edit className="w-5 h-5"/>
         </Button>
@@ -104,8 +108,8 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
       <div
         className={cn(
             "w-full h-full bg-card transition-transform duration-300 relative z-10",
-            task.completed && 'bg-muted/50',
-            isSwiped && '-translate-x-[128px]' // 64px * 2 buttons
+            task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-transparent',
+            isSwiped && '-translate-x-[192px]' // 64px * 3 buttons
         )}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
@@ -121,18 +125,17 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                         {task.completed ? (
                             <FilledCircle className="w-5 h-5 text-primary" />
                         ) : (
-                            <Circle className="w-5 h-5 text-muted-foreground" />
+                            <Circle className="w-5 h-5 text-white/70" />
                         )}
                     </div>
                     <div className="flex-1">
                         <CardTitle className={cn("text-base", task.completed && "line-through")}>{task.title}</CardTitle>
-                        {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through")}>{task.description}</CardDescription>}
+                        {task.description && <CardDescription className={cn("mt-1 text-xs text-white/80", task.completed && "line-through")}>{task.description}</CardDescription>}
                     </div>
                 </div>
-                <Badge variant={task.completed ? 'outline' : 'default'} className={cn(
+                <Badge variant={task.completed ? 'outline' : 'secondary'} className={cn(
                     "shrink-0",
-                    !task.completed && priorityColors[task.priority],
-                    !task.completed && 'text-white'
+                    !task.completed && 'bg-white/20 border-transparent text-white'
                 )}>
                     {task.priority}
                 </Badge>
@@ -140,7 +143,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
           </CardHeader>
           
           {(task.dueDate || task.subject) && (
-                <CardContent className="px-4 pt-0 pb-4 space-y-2 text-xs text-muted-foreground">
+                <CardContent className="px-4 pt-0 pb-4 space-y-2 text-xs text-white/80">
                     {task.dueDate && (
                         <div className="flex items-center">
                             <Calendar className="mr-2 h-3.5 w-3.5" />

@@ -45,6 +45,18 @@ interface AddTaskDialogProps {
   setEditingTask: (item: TaskItem | null) => void;
 }
 
+const colorPalette = [
+    '#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5',
+    '#2196F3', '#03A9F4', '#00BCD4', '#009688', '#4CAF50',
+    '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800',
+    '#FF5722', '#795548', '#9E9E9E', '#607D8B'
+];
+
+const getRandomColor = () => {
+  return colorPalette[Math.floor(Math.random() * colorPalette.length)];
+};
+
+
 export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask, setEditingTask }: AddTaskDialogProps) {
   const { toast } = useToast();
   const form = useForm<TaskFormValues>({
@@ -72,7 +84,7 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
   const onSubmit = (data: TaskFormValues) => {
     if (editingTask) {
       const updatedTasks = tasks.map((task) =>
-        task.id === editingTask.id ? { ...task, ...data } : task
+        task.id === editingTask.id ? { ...task, ...data, color: task.color || getRandomColor() } : task
       );
       setTasks(updatedTasks);
       toast({ title: 'Success', description: 'Task updated.' });
@@ -82,6 +94,7 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
         title: data.title,
         completed: data.completed,
         priority: 'Medium',
+        color: getRandomColor(),
       };
       setTasks(prevTasks => [newTask, ...prevTasks]);
       toast({ title: 'Success', description: 'Task added.' });
