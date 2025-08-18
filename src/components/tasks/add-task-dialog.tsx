@@ -30,6 +30,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { ScrollArea } from '../ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { cn } from '@/lib/utils';
 
 const taskSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
@@ -142,22 +144,33 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
                       control={form.control}
                       name="priority"
                       render={({ field }) => (
-                        <FormItem>
+                        <FormItem className="space-y-3">
                           <FormLabel>Priority</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select priority" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
+                          <FormControl>
+                            <RadioGroup
+                              onValueChange={field.onChange}
+                              defaultValue={field.value}
+                              className="grid grid-cols-3 gap-2"
+                            >
                               {taskPriorities.map((priority) => (
-                                <SelectItem key={priority} value={priority}>
-                                  {priority}
-                                </SelectItem>
+                                <FormItem key={priority} className="flex items-center space-x-2 space-y-0">
+                                  <FormControl>
+                                    <RadioGroupItem value={priority} id={priority} className="sr-only" />
+                                  </FormControl>
+                                  <FormLabel
+                                    htmlFor={priority}
+                                    className={cn(
+                                        "flex-1 justify-center text-center p-2 border rounded-md cursor-pointer",
+                                        "hover:bg-accent hover:text-accent-foreground",
+                                        field.value === priority && "bg-primary text-primary-foreground"
+                                    )}
+                                  >
+                                    {priority}
+                                  </FormLabel>
+                                </FormItem>
                               ))}
-                            </SelectContent>
-                          </Select>
+                            </RadioGroup>
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
