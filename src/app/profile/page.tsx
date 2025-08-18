@@ -257,8 +257,8 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                         </div>
                     </div>
                     <div className="md:col-span-2">
-                        <Card>
-                           <CardContent className="pt-6">
+                        <div>
+                           <div className="pt-6">
                              <h3 className="font-semibold mb-4">Activity Feed</h3>
                              {isClient && activityFeed.length > 0 ? (
                                 <div className="space-y-4">
@@ -281,8 +281,8 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                                     {isClient ? <p>No recent activity.</p> : <Skeleton className="h-4 w-32 mx-auto" />}
                                 </div>
                              )}
-                           </CardContent>
-                        </Card>
+                           </div>
+                        </div>
                     </div>
                 </div>
             </main>
