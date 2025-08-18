@@ -151,12 +151,12 @@ export function GradeView() {
                 </Card>
             )}
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Enter Your Grades</CardTitle>
-                    <CardDescription>Input your grades for each subject. Click save to update your summary.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
+            <div>
+                <div className="mb-4">
+                    <h2 className="text-xl font-bold">Enter Your Grades</h2>
+                    <p className="text-sm text-muted-foreground">Input your grades for each subject. Click save to update your summary.</p>
+                </div>
+                <div className="space-y-4">
                     {grades.length > 0 ? (
                         grades.map(g => (
                             <div key={g.subject} className="grid grid-cols-3 gap-2 items-center p-2 rounded-md even:bg-muted/50">
@@ -186,8 +186,8 @@ export function GradeView() {
                     <div className="flex justify-end pt-4">
                         <Button onClick={handleSaveGrades}>Save Grades</Button>
                     </div>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
             <Button 
                 onClick={() => setIsAddGradeOpen(true)} 
                 className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground"
