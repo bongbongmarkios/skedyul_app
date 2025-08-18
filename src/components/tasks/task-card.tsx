@@ -3,9 +3,9 @@
 
 import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Book, Edit, Trash2 } from 'lucide-react';
+import { Calendar, Book, Edit, Trash2, Circle, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { Button } from '../ui/button';
@@ -27,7 +27,11 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const [isSwiped, setIsSwiped] = useState(false);
 
-  const handlePressStart = () => {
+  const handlePressStart = (e: React.TouchEvent | React.MouseEvent) => {
+    // Prevent starting a swipe if the click is on the checkbox
+    if ((e.target as HTMLElement).closest('[data-checkbox-area]')) {
+        return;
+    }
     longPressTimer.current = setTimeout(() => {
         setIsSwiped(true);
     }, 500); // 500ms for long press
@@ -40,12 +44,21 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('[data-checkbox-area]')) {
+        return;
+    }
     if(isSwiped) {
       e.stopPropagation();
+      e.preventDefault();
       setIsSwiped(false);
     }
   }
   
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onToggleComplete(task.id);
+  }
+
   return (
     <Card 
         className={cn(
@@ -71,16 +84,23 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
             task.completed && 'bg-muted/50',
             isSwiped && '-translate-x-32'
         )}
-        onMouseDown={handlePressStart}
-        onMouseUp={handlePressEnd}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
+        onMouseDown={handlePressStart}
+        onMouseUp={handlePressEnd}
         onClick={handleCardClick}
       >
         <div className="flex flex-col h-full">
           <CardHeader className="p-4 flex-grow">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3 flex-1">
+                     <div data-checkbox-area onClick={handleToggle} className="cursor-pointer mt-1">
+                        {task.completed ? (
+                            <CheckCircle className="w-5 h-5 text-primary" />
+                        ) : (
+                            <Circle className="w-5 h-5 text-muted-foreground" />
+                        )}
+                    </div>
                     <div className="flex-1">
                         <CardTitle className={cn("text-base", task.completed && "line-through")}>{task.title}</CardTitle>
                         {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through")}>{task.description}</CardDescription>}
@@ -117,3 +137,4 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     </Card>
   );
 }
+
