@@ -62,10 +62,10 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         const diff = touchEndX.current - touchStartX.current;
         if (Math.abs(diff) < 10) { // It's a tap
             if (!isSwiped) {
-              // onEdit(task);
+              onEdit(task);
             }
         } else if (diff < -50) { // Swiped left
-            setIsSwiped(true);
+            onToggleComplete(task.id);
         } else if (diff > 50) { // Swiped right
             setIsSwiped(true);
         }
@@ -75,7 +75,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('[data-action-area]') || (e.target as HTMLElement).closest('[data-checkbox-area]')) {
+    if ((e.target as HTMLElement).closest('[data-action-area]')) {
         return;
     }
      if(isSwiped) {
@@ -107,7 +107,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         onTouchStart={handlePressStart}
         onTouchMove={handlePressMove}
         onTouchEnd={handlePressEnd}
-        onClick={handleCardClick}
     >
       <div 
         data-action-area
@@ -126,15 +125,9 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
             isSwiped && 'translate-x-[64px]'
         )}
         style={{ backgroundColor: task.completed ? undefined : task.color }}
+        onClick={handleCardClick}
       >
         <div className="flex h-full">
-          <div data-checkbox-area className="flex items-center justify-center p-3 cursor-pointer" onClick={handleToggleCompleteClick}>
-             {task.completed ? (
-                  <FilledCircle className={cn("w-5 h-5", textColorIsDark ? 'text-black/80' : 'text-white/80')} />
-              ) : (
-                  <Circle className={cn("w-5 h-5", textColorIsDark ? 'text-black/70' : 'text-white/70')} />
-              )}
-          </div>
           <div className="flex flex-col flex-grow min-w-0">
             <CardHeader className="p-4 flex-grow pb-2">
                 <div className="flex items-start justify-between gap-4">
