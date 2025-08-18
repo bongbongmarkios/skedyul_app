@@ -7,12 +7,25 @@ import { ScheduleItem, TaskItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, Download, AlertTriangle, Bell, BellRing, BellOff } from 'lucide-react';
+import { Upload, Download, AlertTriangle, Bell, BellRing, BellOff, Wand2, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from '../ui/badge';
 import { cn } from '@/lib/utils';
 import type { UserProfile } from '@/app/profile/page';
+import { runImportScheduleFromText } from '@/lib/actions';
+import { Textarea } from '../ui/textarea';
+import { v4 as uuidv4 } from 'uuid';
 
+const generateColor = (str: string) => {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const c = (hash & 0x00FFFFFF)
+        .toString(16)
+        .toUpperCase();
+    return "#" + "00000".substring(0, 6 - c.length) + c;
+};
 
 export function SettingsView() {
     const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
@@ -21,6 +34,8 @@ export function SettingsView() {
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
     const [grades, setGrades] = useLocalStorage<any[]>('grades', []);
+    const [isAiImporting, setIsAiImporting] = useState(false);
+    const [importText, setImportText] = useState('');
 
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -130,6 +145,45 @@ export function SettingsView() {
         reader.readAsText(file);
     };
 
+    const handleAiImport = async () => {
+        if (!importText.trim()) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Please enter a description of your schedule.' });
+            return;
+        }
+        setIsAiImporting(true);
+        try {
+            const result = await runImportScheduleFromText({ description: importText });
+            if (result.schedule && result.schedule.length > 0) {
+                const newItems: ScheduleItem[] = result.schedule.map(item => ({
+                    id: uuidv4(),
+                    ...item,
+                    color: generateColor(item.subject),
+                }));
+                setSchedule(prev => [...prev, ...newItems]);
+                toast({
+                    title: 'AI Import Successful',
+                    description: `${newItems.length} schedule items have been added.`,
+                });
+                setImportText('');
+            } else {
+                toast({
+                    variant: 'destructive',
+                    title: 'AI Import Failed',
+                    description: 'The AI could not parse any schedule items from your description.',
+                });
+            }
+        } catch (error) {
+             toast({
+                variant: 'destructive',
+                title: 'AI Import Error',
+                description: error instanceof Error ? error.message : 'An unknown error occurred.',
+            });
+        } finally {
+            setIsAiImporting(false);
+        }
+    };
+
+
     const handleBlockedClick = () => {
         toast({
             variant: "destructive",
@@ -206,6 +260,36 @@ export function SettingsView() {
                     )}
                 </CardContent>
             </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>AI Schedule Importer</CardTitle>
+                    <CardDescription>Describe your schedule in plain text and let AI import it for you.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Textarea
+                        placeholder="e.g., Math class is on MWF from 10am to 11am in Room 101 with Dr. Smith. Science lab is on Tuesdays 1pm-3pm."
+                        value={importText}
+                        onChange={(e) => setImportText(e.target.value)}
+                        rows={5}
+                        disabled={isAiImporting}
+                    />
+                    <Button onClick={handleAiImport} disabled={isAiImporting} className="w-full">
+                        {isAiImporting ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Importing...
+                            </>
+                        ) : (
+                             <>
+                                <Wand2 className="mr-2 h-4 w-4" />
+                                Import with AI
+                            </>
+                        )}
+                    </Button>
+                </CardContent>
+            </Card>
+
             <Card>
                 <CardHeader>
                     <CardTitle>Data Management</CardTitle>
@@ -219,7 +303,7 @@ export function SettingsView() {
                         </Button>
                         <Button onClick={handleImportClick} variant="outline" className="w-full sm:w-auto">
                             <Upload className="mr-2 h-4 w-4" />
-                            Import Data
+                            Import from File
                         </Button>
                         <input
                             type="file"
