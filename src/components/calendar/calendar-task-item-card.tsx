@@ -53,10 +53,10 @@ export function CalendarTaskItemCard({ task, onToggleComplete, onEdit, onDelete,
       clearTimeout(longPressTimer.current);
     }
     if (touchStartX.current && touchEndX.current) {
-        const diff = touchStartX.current - touchEndX.current;
-        if (diff > 50) { // Swiped left
+        const diff = touchEndX.current - touchStartX.current;
+        if (diff > 50) { // Swiped right
             setIsSwiped(true);
-        } else if (diff < -50) { // Swiped right
+        } else if (diff < -50) { // Swiped left
             setIsSwiped(false);
         }
     }
@@ -95,8 +95,8 @@ export function CalendarTaskItemCard({ task, onToggleComplete, onEdit, onDelete,
     >
       <div 
         data-action-area
-        className="absolute top-0 right-0 h-full flex items-center justify-center transition-transform duration-300"
-        style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(100% + 1px))` }}
+        className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
+        style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(-100% - 1px))` }}
       >
         <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
             <Trash2 className="w-5 h-5"/>
@@ -105,7 +105,7 @@ export function CalendarTaskItemCard({ task, onToggleComplete, onEdit, onDelete,
       <div className={cn(
         "flex items-center p-3 transition-transform duration-300 w-full h-full", 
         task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-card',
-        isSwiped && '-translate-x-[64px]'
+        isSwiped && 'translate-x-[64px]'
        )}>
           <div data-checkbox-area className="flex items-center space-x-3 flex-shrink-0 pr-2" onClick={(e) => { e.stopPropagation(); onToggleComplete(task.id); }}>
               {task.completed ? (
