@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 240 5% 96%; /* Slightly off-white like iOS */
+    --background: 0 0% 100%; /* White */
     --foreground: 222.2 47.4% 11.2%;
     --card: 240 5% 100%;
     --card-foreground: 222.2 47.4% 11.2%;
