@@ -110,13 +110,13 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                     className="rounded-md border w-auto"
                 />
             </div>
-            <Card className="flex flex-col">
-                <CardHeader>
-                    <CardTitle>
+            <div className="flex flex-col h-full">
+                <div className="mb-4">
+                    <h2 className="text-xl font-bold">
                         Tasks & Events for {date ? format(date, 'PPP') : '...'}
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="flex-grow overflow-hidden">
+                    </h2>
+                </div>
+                <div className="flex-grow overflow-hidden">
                     <ScrollArea className="h-full">
                         <div className="space-y-4 pr-6">
                         {selectedDayItems.length > 0 ? (
@@ -132,8 +132,8 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                         )}
                         </div>
                     </ScrollArea>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
         </div>
       </main>
 
