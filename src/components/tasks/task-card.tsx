@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Edit, Trash2, Calendar, Book, Tag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
 
 interface TaskCardProps {
     task: TaskItem;
@@ -26,6 +27,7 @@ const priorityColors = {
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const [showActions, setShowActions] = useState(false);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
   const pressTimer = useRef<NodeJS.Timeout>();
 
   const handlePressStart = () => {
@@ -52,11 +54,17 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    setIsAlertOpen(true);
+  }
+
+  const confirmDelete = () => {
     onDelete(task.id);
     setShowActions(false);
+    setIsAlertOpen(false);
   }
 
   return (
+    <>
     <Card 
         className={cn(
             "flex flex-col h-full transition-all duration-200 relative overflow-hidden", 
@@ -130,5 +138,20 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
             </div>
        </div>
     </Card>
+    <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete this task from your list.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Continue</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
