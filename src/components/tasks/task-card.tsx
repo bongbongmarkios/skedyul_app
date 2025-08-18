@@ -63,6 +63,12 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     setIsAlertOpen(false);
   }
 
+  const handleCheckboxClick = (e: React.MouseEvent) => {
+    // Prevent the card's click handler from firing when the checkbox is clicked.
+    e.stopPropagation();
+  };
+
+
   return (
     <>
     <Card 
@@ -78,43 +84,44 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         onMouseLeave={handlePressEnd}
     >
       <CardHeader>
-        <div className="flex items-start justify-between">
-            <CardTitle className={cn("text-lg", task.completed && "line-through")}>{task.title}</CardTitle>
+        <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3 flex-1">
+                 <Checkbox 
+                    id={`task-${task.id}`} 
+                    checked={task.completed} 
+                    onCheckedChange={() => onToggleComplete(task.id)} 
+                    className="mt-1"
+                    onClick={handleCheckboxClick}
+                 />
+                 <div className="flex-1">
+                    <CardTitle className={cn("text-lg", task.completed && "line-through")}>{task.title}</CardTitle>
+                    {task.description && <CardDescription className={cn("mt-1", task.completed && "line-through")}>{task.description}</CardDescription>}
+                 </div>
+            </div>
             <Badge variant={task.completed ? 'outline' : 'default'} className={cn(
+                "shrink-0",
                 !task.completed && priorityColors[task.priority],
                 !task.completed && 'text-white'
             )}>
                 {task.priority}
             </Badge>
         </div>
-        {task.description && <CardDescription className={cn(task.completed && "line-through")}>{task.description}</CardDescription>}
       </CardHeader>
       <CardContent className="flex-grow space-y-3">
         {task.dueDate && (
-             <div className="flex items-center text-sm">
+             <div className="flex items-center text-sm ml-9">
                 <Calendar className="mr-2 h-4 w-4" />
                 <span>Due: {format(parseISO(task.dueDate), 'PPP')}</span>
             </div>
         )}
         {task.subject && (
-            <div className="flex items-center text-sm">
+            <div className="flex items-center text-sm ml-9">
                 <Book className="mr-2 h-4 w-4" />
                 <span>{task.subject}</span>
             </div>
         )}
       </CardContent>
-      <CardFooter className="flex justify-between items-center">
-         <div className="flex items-center space-x-2">
-            <Checkbox id={`task-${task.id}`} checked={task.completed} onCheckedChange={(e) => {
-                onToggleComplete(task.id)
-            }} />
-            <label
-                htmlFor={`task-${task.id}`}
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-            >
-                {task.completed ? 'Completed' : 'Mark as done'}
-            </label>
-        </div>
+      <CardFooter className="flex justify-between items-center h-2">
       </CardFooter>
       
        {/* Action Buttons Overlay */}
