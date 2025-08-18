@@ -151,7 +151,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
             </div>
             <div className="flex flex-col h-full">
                 <div className="mb-4">
-                    <Separator className="mb-4 lg:hidden" />
+                    <Separator className="mb-4 lg:hidden bg-foreground h-0.5" />
                     <h2 className="text-xl font-bold">
                         Tasks & Events for {date ? format(date, 'PPP') : '...'}
                     </h2>
