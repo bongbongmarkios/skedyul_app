@@ -37,10 +37,8 @@ const isColorLight = (hexColor?: string): boolean => {
 
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
-  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
-  const [isSwiped, setIsSwiped] = useState(false);
   const textColorIsDark = isColorLight(task.color);
 
   const handlePressStart = (e: React.TouchEvent) => {
@@ -55,10 +53,8 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   const handlePressEnd = () => {
     if (touchStartX.current && touchEndX.current) {
       const diff = touchEndX.current - touchStartX.current;
-      if (diff > 50) { // Swiped right
-        setIsSwiped(true);
-      } else if (diff < -50) { // Swiped left
-        setIsSwiped(false);
+      if (diff < -50) { // Swiped left
+        onToggleComplete(task.id);
       }
     }
     touchStartX.current = null;
@@ -66,16 +62,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('[data-action-area]')) {
-        return;
-    }
-    if(isSwiped) {
-      e.stopPropagation();
-      e.preventDefault();
-      setIsSwiped(false);
-    } else {
-      onEdit(task);
-    }
+    onEdit(task);
   }
   
   const handleToggle = (e: React.MouseEvent) => {
@@ -99,27 +86,16 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         onTouchStart={handlePressStart}
         onTouchMove={handlePressMove}
         onTouchEnd={handlePressEnd}
-        onClick={handleToggle}
+        onClick={handleCardClick}
     >
-      <div 
-        data-action-area
-        className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
-        style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(-100% - 1px))` }}
-      >
-        <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
-            <Trash2 className="w-5 h-5"/>
-        </Button>
-      </div>
-
       <div
         className={cn(
             "w-full h-full bg-card transition-transform duration-300 relative z-10",
             task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-transparent',
-            isSwiped && 'translate-x-[64px]'
         )}
       >
         <div className="flex flex-col h-full">
-          <CardHeader className="p-4 flex-grow" onClick={(e) => { e.stopPropagation(); onEdit(task);}}>
+          <CardHeader className="p-4 flex-grow">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3 flex-1">
                     <div className="flex-1">
@@ -138,7 +114,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
           </CardHeader>
           
           {(task.dueDate || task.subject) && (
-                <CardContent className={cn("px-4 pt-0 pb-4 space-y-2 text-xs", textColorIsDark ? "text-black/80" : "text-white/80")} onClick={(e) => { e.stopPropagation(); onEdit(task);}}>
+                <CardContent className={cn("px-4 pt-0 pb-4 space-y-2 text-xs", textColorIsDark ? "text-black/80" : "text-white/80")}>
                     {task.dueDate && (
                         <div className="flex items-center">
                             <Calendar className="mr-2 h-3.5 w-3.5" />
@@ -158,3 +134,4 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     </Card>
   );
 }
+
