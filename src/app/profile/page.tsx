@@ -54,6 +54,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
     const [activityFeed, setActivityFeed] = useState<ActivityItem[]>([]);
     
     const [isClient, setIsClient] = useState(false);
+    const [activeTab, setActiveTab] = useState<'about' | 'activity'>('about');
     
     // State for cropping
     const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
@@ -231,10 +232,21 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                     </div>
                 </div>
                 
+                <div className="p-4 border-b">
+                    <div className="flex justify-center gap-2">
+                        <Button variant={activeTab === 'about' ? 'default' : 'outline'} className="flex-1" onClick={() => setActiveTab('about')}>
+                            About
+                        </Button>
+                        <Button variant={activeTab === 'activity' ? 'default' : 'outline'} className="flex-1" onClick={() => setActiveTab('activity')}>
+                            Activity
+                        </Button>
+                    </div>
+                </div>
+                
                 {/* Profile Content */}
-                <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div className="md:col-span-1">
-                        <div>
+                <div className="p-8">
+                    {activeTab === 'about' && (
+                         <div>
                             <h3 className="font-semibold mb-4">About Me</h3>
                             <div className="space-y-3 text-sm">
                                 <div className="flex items-center">
@@ -255,10 +267,9 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div className="md:col-span-2">
-                        <div>
-                           <div className="pt-6">
+                    )}
+                     {activeTab === 'activity' && (
+                         <div>
                              <h3 className="font-semibold mb-4">Activity Feed</h3>
                              {isClient && activityFeed.length > 0 ? (
                                 <div className="space-y-4">
@@ -282,8 +293,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                                 </div>
                              )}
                            </div>
-                        </div>
-                    </div>
+                    )}
                 </div>
             </main>
             <ImageCropDialog
@@ -304,7 +314,5 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
 
     
 }
-
-    
 
     
