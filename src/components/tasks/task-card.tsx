@@ -114,11 +114,13 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
             "absolute inset-0 bg-background/70 backdrop-blur-sm z-10 flex items-center justify-center gap-4 transition-opacity",
             showActions ? "opacity-100" : "opacity-0 pointer-events-none"
        )}>
-            <Button variant="outline" size="lg" onClick={handleEditClick}>
-                <Edit className="mr-2" /> Edit
+            <Button variant="outline" size="icon" className="rounded-full h-12 w-12" onClick={handleEditClick}>
+                <Edit className="h-5 w-5" />
+                <span className="sr-only">Edit Task</span>
             </Button>
-             <Button variant="destructive" size="lg" onClick={handleDeleteClick}>
-                <Trash2 className="mr-2" /> Delete
+             <Button variant="destructive" size="icon" className="rounded-full h-12 w-12" onClick={handleDeleteClick}>
+                <Trash2 className="h-5 w-5" />
+                <span className="sr-only">Delete Task</span>
             </Button>
        </div>
     </Card>
