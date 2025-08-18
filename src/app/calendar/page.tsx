@@ -15,6 +15,10 @@ import { Button } from '@/components/ui/button';
 import { Plus, Calendar as CalendarIcon, ListTodo, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
+import { useToast } from '@/hooks/use-toast';
+import { TaskActionSheet } from '@/components/tasks/task-action-sheet';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+
 
 export default function CalendarPage({ params, searchParams }: { params: any, searchParams: any }) {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
@@ -31,6 +35,12 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
 
   const [selectedDayItems, setSelectedDayItems] = React.useState<(TaskItem | ScheduleItem)[]>([]);
   const [isClient, setIsClient] = React.useState(false);
+  
+  const { toast } = useToast();
+  const [isActionSheetOpen, setIsActionSheetOpen] = React.useState(false);
+  const [selectedTaskForAction, setSelectedTaskForAction] = React.useState<TaskItem | null>(null);
+  const [isAlertOpen, setIsAlertOpen] = React.useState(false);
+  const [itemToDelete, setItemToDelete] = React.useState<{type: 'task' | 'schedule', id: string} | null>(null);
 
   React.useEffect(() => {
     setIsClient(true);
@@ -70,11 +80,46 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
         )
     );
   };
-
-  const handleDeleteScheduleItem = (id: string) => {
-    setSchedule(currentSchedule => currentSchedule.filter(item => item.id !== id));
-  };
   
+  const handleEditTask = (task: TaskItem) => {
+    setEditingTask(task);
+    setIsTaskDialogOpen(true);
+  };
+
+  const handleEditScheduleItem = (item: ScheduleItem) => {
+    setEditingScheduleItem(item);
+    setIsScheduleDialogOpen(true);
+  };
+
+  const handleDeleteRequest = (type: 'task' | 'schedule', id: string) => {
+    setItemToDelete({ type, id });
+    setIsAlertOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (itemToDelete) {
+        if (itemToDelete.type === 'task') {
+            setTasks(currentTasks => currentTasks.filter(task => task.id !== itemToDelete.id));
+            toast({ title: 'Success', description: 'Reminder deleted.' });
+        } else {
+            setSchedule(currentSchedule => currentSchedule.filter(item => item.id !== itemToDelete.id));
+            toast({ title: 'Success', description: 'Event deleted.' });
+        }
+        setItemToDelete(null);
+    }
+    setIsAlertOpen(false);
+  };
+
+  const handleCardClick = (item: TaskItem | ScheduleItem) => {
+    if ('title' in item) { // It's a TaskItem
+      setSelectedTaskForAction(item);
+      setIsActionSheetOpen(true);
+    } else { // It's a ScheduleItem
+      // Action sheet for schedule items can be added here if needed
+      handleEditScheduleItem(item);
+    }
+  }
+
   if (!isClient) {
     return (
         <div className="flex flex-col h-full">
@@ -117,9 +162,21 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                         {selectedDayItems.length > 0 ? (
                             selectedDayItems.map(item =>
                                 'title' in item ? (
-                                    <CalendarTaskItemCard key={`task-${item.id}`} task={item} onToggleComplete={handleToggleTaskComplete} />
+                                    <CalendarTaskItemCard 
+                                      key={`task-${item.id}`} 
+                                      task={item} 
+                                      onToggleComplete={handleToggleTaskComplete}
+                                      onEdit={handleEditTask}
+                                      onDelete={(id) => handleDeleteRequest('task', id)}
+                                      onClick={() => handleCardClick(item)}
+                                    />
                                 ) : (
-                                    <ScheduleItemCard key={`schedule-${item.id}`} item={item} onDelete={handleDeleteScheduleItem} onEdit={setEditingScheduleItem} />
+                                    <ScheduleItemCard 
+                                      key={`schedule-${item.id}`} 
+                                      item={item} 
+                                      onDelete={(id) => handleDeleteRequest('schedule', id)} 
+                                      onEdit={handleEditScheduleItem} 
+                                    />
                                 )
                             )
                         ) : (
@@ -202,6 +259,33 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
         defaultDate={date}
         isEventMode={true}
       />
+       <TaskActionSheet
+          isOpen={isActionSheetOpen}
+          setIsOpen={setIsActionSheetOpen}
+          task={selectedTaskForAction}
+          onEdit={(task) => {
+              setIsActionSheetOpen(false);
+              handleEditTask(task);
+          }}
+          onDelete={(id) => {
+              setIsActionSheetOpen(false);
+              handleDeleteRequest('task', id);
+          }}
+      />
+       <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete this item.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setItemToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Continue</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
     </div>
   );
 }
