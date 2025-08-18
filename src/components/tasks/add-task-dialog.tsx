@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import type { TaskItem } from '@/lib/types';
+import { taskPriorities } from '@/lib/types';
 import {
   Sheet,
   SheetContent,
@@ -28,10 +29,12 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
 import { ScrollArea } from '../ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 const taskSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
   completed: z.boolean().default(false),
+  priority: z.enum(taskPriorities),
 });
 
 type TaskFormValues = z.infer<typeof taskSchema>;
@@ -64,6 +67,7 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
     defaultValues: {
       title: '',
       completed: false,
+      priority: 'Medium',
     },
   });
 
@@ -72,11 +76,13 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
       form.reset({
         title: editingTask.title,
         completed: editingTask.completed,
+        priority: editingTask.priority,
       });
     } else {
       form.reset({
         title: '',
         completed: false,
+        priority: 'Medium',
       });
     }
   }, [editingTask, form, isOpen]);
@@ -91,9 +97,7 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
     } else {
       const newTask: TaskItem = {
         id: uuidv4(),
-        title: data.title,
-        completed: data.completed,
-        priority: 'Medium',
+        ...data,
         color: getRandomColor(),
       };
       setTasks(prevTasks => [newTask, ...prevTasks]);
@@ -132,6 +136,30 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
                           </FormControl>
                           <FormMessage />
                           </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="priority"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Priority</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select priority" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {taskPriorities.map((priority) => (
+                                <SelectItem key={priority} value={priority}>
+                                  {priority}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
                       )}
                     />
                     <FormField

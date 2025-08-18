@@ -39,7 +39,6 @@ const getRandomColor = () => {
 
 export default function TasksPage({ params, searchParams }: { params: any, searchParams: any }) {
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
 
@@ -53,27 +52,6 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
   useEffect(() => {
     setIsClient(true);
   }, []);
-
-  const form = useForm<QuickTaskFormValues>({
-    resolver: zodResolver(quickTaskSchema),
-    defaultValues: {
-      title: '',
-    },
-  });
-
-  const onQuickSubmit = (data: QuickTaskFormValues) => {
-    const newTask: TaskItem = {
-      id: uuidv4(),
-      title: data.title,
-      completed: false,
-      priority: 'Medium',
-      color: getRandomColor(),
-    };
-    setTasks(prevTasks => [newTask, ...prevTasks]);
-    toast({ title: 'Success', description: 'Task added.' });
-    form.reset();
-    setIsPopoverOpen(false);
-  };
 
   const handleEditTask = (task: TaskItem) => {
     setEditingTask(task);
@@ -114,38 +92,15 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
         )}
       </main>
 
-      <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
-        <PopoverTrigger asChild>
-          <Button 
-            className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground"
-            size="icon"
-            aria-label="Add task item"
-          >
-            <Plus className="h-6 w-6" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-80 p-4">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onQuickSubmit)} className="space-y-4">
-              <h4 className="font-medium leading-none">Add a new task</h4>
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <Input placeholder="e.g. Finish math homework" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full">Add Task</Button>
-            </form>
-          </Form>
-        </PopoverContent>
-      </Popover>
-
+      <Button 
+        onClick={() => { setEditingTask(null); setIsTaskDialogOpen(true); }}
+        className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground"
+        size="icon"
+        aria-label="Add task item"
+      >
+        <Plus className="h-6 w-6" />
+      </Button>
+      
       <AddTaskDialog
         isOpen={isTaskDialogOpen}
         setIsOpen={setIsTaskDialogOpen}
