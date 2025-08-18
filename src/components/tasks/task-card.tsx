@@ -111,17 +111,23 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
       
        {/* Action Buttons Overlay */}
        <div className={cn(
-            "absolute inset-0 bg-background/70 backdrop-blur-sm z-10 flex items-center justify-center gap-4 transition-opacity",
+            "absolute inset-0 bg-background/70 backdrop-blur-sm z-10 flex items-center justify-center gap-8 transition-opacity",
             showActions ? "opacity-100" : "opacity-0 pointer-events-none"
        )}>
-            <Button variant="outline" size="icon" className="rounded-full h-12 w-12" onClick={handleEditClick}>
-                <Edit className="h-5 w-5" />
-                <span className="sr-only">Edit Task</span>
-            </Button>
-             <Button variant="destructive" size="icon" className="rounded-full h-12 w-12" onClick={handleDeleteClick}>
-                <Trash2 className="h-5 w-5" />
-                <span className="sr-only">Delete Task</span>
-            </Button>
+            <div className="flex flex-col items-center gap-2">
+                <Button variant="outline" size="icon" className="rounded-full h-12 w-12" onClick={handleEditClick}>
+                    <Edit className="h-5 w-5" />
+                    <span className="sr-only">Edit Task</span>
+                </Button>
+                <span className="text-xs font-medium">Edit</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+                <Button variant="destructive" size="icon" className="rounded-full h-12 w-12" onClick={handleDeleteClick}>
+                    <Trash2 className="h-5 w-5" />
+                    <span className="sr-only">Delete Task</span>
+                </Button>
+                <span className="text-xs font-medium text-destructive">Delete</span>
+            </div>
        </div>
     </Card>
   );
