@@ -317,27 +317,11 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                 )}
             </div>
 
-            <div className={cn("flex justify-end gap-1 mt-2 transition-all", isExpanded ? "opacity-100 h-auto" : "opacity-0 h-0 overflow-hidden")}>
-                <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-white hover:bg-white/20"
-                onClick={handleEditClick}
-                >
-                <Edit className="h-4 w-4" />
-                <span className="sr-only">Edit</span>
-                </Button>
-                <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-white hover:bg-white/20"
-                onClick={handleDeleteClick}
-                >
-                <Trash2 className="h-4 w-4" />
-                <span className="sr-only">Delete</span>
-                </Button>
+            <div className={cn("flex justify-end gap-1 mt-2 transition-all h-0 overflow-hidden", isExpanded && "h-auto")}>
             </div>
         </div>
     </div>
   );
 }
+
+    
