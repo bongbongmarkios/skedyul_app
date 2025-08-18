@@ -84,7 +84,8 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                     <Checkbox 
                         id={`task-${task.id}`} 
                         checked={task.completed} 
-                        onCheckedChange={() => onToggleComplete(task.id)} 
+                        onCheckedChange={() => onToggleComplete(task.id)}
+                        onClick={(e) => e.stopPropagation()}
                         className="mt-1"
                     />
                     <div className="flex-1">
