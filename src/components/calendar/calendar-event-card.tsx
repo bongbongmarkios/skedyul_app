@@ -87,7 +87,11 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
     touchStartX.current = e.targetTouches[0].clientX;
     touchEndX.current = e.targetTouches[0].clientX;
     longPressTimer.current = setTimeout(() => {
-        setIsSwiped(true);
+        const diff = touchEndX.current! - touchStartX.current!;
+        if (Math.abs(diff) > 20) { // If there's some movement, check direction
+            if (diff > 50) setIsSwiped(true); // Swiped right
+            if (diff < -50) setIsSwiped(false); // Swiped left
+        }
     }, 300); // 300ms for long press
   };
 
@@ -100,13 +104,15 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
       clearTimeout(longPressTimer.current);
     }
     if (touchStartX.current && touchEndX.current) {
-        const diff = touchStartX.current - touchEndX.current;
-        if (diff > 50) { // Swiped left
+        const diff = touchEndX.current - touchStartX.current;
+        if (diff > 50) { // Swiped right
             setIsSwiped(true);
-        } else if (diff < -50) { // Swiped right
+        } else if (diff < -50) { // Swiped left
             setIsSwiped(false);
         }
     }
+    touchStartX.current = null;
+    touchEndX.current = null;
   };
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -142,8 +148,8 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
     >
       <div 
         data-action-area
-        className="absolute top-0 right-0 h-full flex items-center justify-center transition-transform duration-300"
-        style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(100% + 1px))` }}
+        className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
+        style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(-100% - 1px))` }}
       >
         <Button variant="default" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600" onClick={handleEdit}>
             <Edit className="w-5 h-5"/>
@@ -152,7 +158,7 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
             <Trash2 className="w-5 h-5"/>
         </Button>
       </div>
-       <div className={cn("flex w-full h-full transition-transform duration-300", isSwiped && '-translate-x-[128px]')}>
+       <div className={cn("flex w-full h-full transition-transform duration-300", isSwiped && 'translate-x-[128px]')}>
           <div 
             className="absolute top-0 left-0 h-full transition-colors duration-500"
             style={{ width: `${safeProgress}%`, backgroundColor: progressColor }}
