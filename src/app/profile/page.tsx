@@ -152,7 +152,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                     <span className="sr-only">Edit Profile</span>
                 </Button>
             </header>
-            <main className="flex-1 overflow-auto bg-muted/40">
+            <main className="flex-1 overflow-auto bg-background">
                 <div className="relative">
                     <div className="h-48 md:h-64 w-full bg-primary/20 relative group">
                         {!isClient ? (
