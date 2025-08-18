@@ -7,11 +7,9 @@ import { TaskCard } from './task-card';
 
 interface TaskViewProps {
     tasks: TaskItem[];
-    setEditingTask: (task: TaskItem | null) => void;
-    setIsDialogOpen: (isOpen: boolean) => void;
 }
 
-export function TaskView({ tasks, setEditingTask, setIsDialogOpen }: TaskViewProps) {
+export function TaskView({ tasks }: TaskViewProps) {
     const [,setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
 
     if (tasks.length === 0) {
@@ -22,15 +20,6 @@ export function TaskView({ tasks, setEditingTask, setIsDialogOpen }: TaskViewPro
             </div>
         );
     }
-
-    const handleEdit = (task: TaskItem) => {
-        setEditingTask(task);
-        setIsDialogOpen(true);
-    };
-
-    const handleDelete = (id: string) => {
-        setTasks(currentTasks => currentTasks.filter(task => task.id !== id));
-    };
 
     const handleToggleComplete = (id: string) => {
         setTasks(currentTasks => 
@@ -46,8 +35,6 @@ export function TaskView({ tasks, setEditingTask, setIsDialogOpen }: TaskViewPro
            <TaskCard 
             key={task.id} 
             task={task} 
-            onEdit={handleEdit}
-            onDelete={handleDelete}
             onToggleComplete={handleToggleComplete}
             />
        ))}

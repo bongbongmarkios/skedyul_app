@@ -12,8 +12,6 @@ import { format, parseISO } from 'date-fns';
 
 interface TaskCardProps {
     task: TaskItem;
-    onEdit: (task: TaskItem) => void;
-    onDelete: (id: string) => void;
     onToggleComplete: (id: string) => void;
 }
 
@@ -23,17 +21,7 @@ const priorityColors = {
     'High': 'bg-red-500',
 };
 
-export function TaskCard({ task, onEdit, onDelete, onToggleComplete }: TaskCardProps) {
-
-  const handleEditClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onEdit(task);
-  };
-  
-  const handleDeleteClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onDelete(task.id);
-  };
+export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
 
   return (
     <Card className={cn(

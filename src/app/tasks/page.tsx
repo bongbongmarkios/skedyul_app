@@ -2,27 +2,54 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { v4 as uuidv4 } from 'uuid';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Plus } from 'lucide-react';
 import { TaskView } from '@/components/tasks/task-view';
-import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
 import { TaskItem } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
+import { useToast } from '@/hooks/use-toast';
+
+const quickTaskSchema = z.object({
+  title: z.string().min(1, { message: 'Title is required.' }),
+});
+
+type QuickTaskFormValues = z.infer<typeof quickTaskSchema>;
 
 export default function TasksPage({ params, searchParams }: { params: any, searchParams: any }) {
   const [tasks, setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
+  const form = useForm<QuickTaskFormValues>({
+    resolver: zodResolver(quickTaskSchema),
+    defaultValues: {
+      title: '',
+    },
+  });
 
-  const handleOpenAddDialog = () => {
-    setEditingTask(null);
-    setIsDialogOpen(true);
+  const onSubmit = (data: QuickTaskFormValues) => {
+    const newTask: TaskItem = {
+      id: uuidv4(),
+      title: data.title,
+      completed: false,
+      priority: 'Medium',
+    };
+    setTasks(prevTasks => [newTask, ...prevTasks]);
+    toast({ title: 'Success', description: 'Task added.' });
+    form.reset();
+    setIsPopoverOpen(false);
   };
   
   return (
@@ -33,29 +60,45 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
       </header>
       <main className="flex-1 p-4 overflow-auto">
         {isClient ? (
-            <TaskView tasks={tasks} setEditingTask={setEditingTask} setIsDialogOpen={setIsDialogOpen} />
+            <TaskView tasks={tasks} />
         ) : (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
                 <p className="text-lg font-semibold">Loading tasks...</p>
             </div>
         )}
       </main>
-      <Button 
-        onClick={handleOpenAddDialog} 
-        className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground"
-        size="icon"
-        aria-label="Add task item"
-      >
-        <Plus className="h-6 w-6" />
-      </Button>
-       <AddTaskDialog
-        isOpen={isDialogOpen}
-        setIsOpen={setIsDialogOpen}
-        tasks={tasks}
-        setTasks={setTasks}
-        editingTask={editingTask}
-        setEditingTask={setEditingTask}
-      />
+
+      <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+        <PopoverTrigger asChild>
+          <Button 
+            className="fixed bottom-20 right-4 md:bottom-8 md:right-8 h-14 w-14 rounded-full shadow-lg z-50 bg-primary hover:bg-primary/90 text-primary-foreground"
+            size="icon"
+            aria-label="Add task item"
+          >
+            <Plus className="h-6 w-6" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-80 p-4">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <h4 className="font-medium leading-none">Add a new task</h4>
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input placeholder="e.g. Finish math homework" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full">Add Task</Button>
+            </form>
+          </Form>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }
