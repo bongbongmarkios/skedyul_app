@@ -14,10 +14,10 @@ import { AddScheduleDialog } from '@/components/timetable/add-schedule-dialog';
 import { Button } from '@/components/ui/button';
 import { Plus, Calendar as CalendarIcon, ListTodo, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 import { useToast } from '@/hooks/use-toast';
 import { TaskActionSheet } from '@/components/tasks/task-action-sheet';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { CalendarEventCard } from '@/components/calendar/calendar-event-card';
 
 
 export default function CalendarPage({ params, searchParams }: { params: any, searchParams: any }) {
@@ -171,9 +171,9 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                                       onClick={() => handleCardClick(item)}
                                     />
                                 ) : (
-                                    <ScheduleItemCard 
+                                    <CalendarEventCard 
                                       key={`schedule-${item.id}`} 
-                                      item={item} 
+                                      event={item} 
                                       onDelete={(id) => handleDeleteRequest('schedule', id)} 
                                       onEdit={handleEditScheduleItem} 
                                     />
