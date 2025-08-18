@@ -94,14 +94,6 @@ export function CalendarEventCard({ event, onEdit, onDelete }: CalendarEventCard
                         <span>{formatTime12h(event.startTime)} - {formatTime12h(event.endTime)}</span>
                     </p>
                 </div>
-                 <div className="flex-shrink-0 flex gap-1">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-card-foreground/80 hover:text-card-foreground hover:bg-black/10 dark:hover:bg-white/10" onClick={() => onEdit(event)}>
-                        <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive/80 hover:text-destructive hover:bg-destructive/10" onClick={() => onDelete(event.id)}>
-                        <Trash2 className="w-4 h-4" />
-                    </Button>
-                </div>
             </div>
              {event.notes && (
                 <div className="text-xs text-card-foreground/80 flex items-start gap-1.5 mt-2 pt-2 border-t border-card-foreground/20">
