@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Book, Edit, Trash2 } from 'lucide-react';
+import { Calendar, Book, Edit, Trash2, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { Button } from '../ui/button';
@@ -38,43 +38,61 @@ const isColorLight = (hexColor?: string): boolean => {
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const [isSwiped, setIsSwiped] = useState(false);
+  const [showCompleteButton, setShowCompleteButton] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const textColorIsDark = isColorLight(task.color);
 
   const handlePressStart = (e: React.TouchEvent) => {
     touchStartX.current = e.targetTouches[0].clientX;
     touchEndX.current = e.targetTouches[0].clientX;
+    longPressTimer.current = setTimeout(() => {
+        // Long press detected
+        setShowCompleteButton(true);
+        longPressTimer.current = null; // Clear timer ref
+    }, 500); // 500ms for long press
   };
 
   const handlePressMove = (e: React.TouchEvent) => {
+    if (longPressTimer.current) {
+        clearTimeout(longPressTimer.current);
+        longPressTimer.current = null;
+    }
     touchEndX.current = e.targetTouches[0].clientX;
   };
 
   const handlePressEnd = () => {
-    if (touchStartX.current && touchEndX.current) {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+      // It's a tap or a short press, not a long press
+      if (touchStartX.current && touchEndX.current) {
         const diff = touchEndX.current - touchStartX.current;
-        if (diff < -50) { // Swiped left
+        if (Math.abs(diff) < 10) { // It's a tap
+            if (!isSwiped) {
+              onEdit(task);
+            }
+        } else if (diff < -50) { // Swiped left
             onToggleComplete(task.id);
-            setIsSwiped(false); // Ensure actions are hidden
         } else if (diff > 50) { // Swiped right
             setIsSwiped(true);
-        } else {
-            // This is a tap, not a swipe.
-            if (!isSwiped) {
-                onEdit(task);
-            } else {
-                setIsSwiped(false);
-            }
         }
+      }
+    } else {
+        // This means long press was already triggered
+        // or it was a swipe. We can reset swipe state here if needed
+        setTimeout(() => {
+            if (showCompleteButton) setShowCompleteButton(false);
+            if (isSwiped) setIsSwiped(false);
+        }, 200);
     }
     touchStartX.current = null;
     touchEndX.current = null;
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    // This handles clicks on desktop
-    if ((e.target as HTMLElement).closest('[data-action-area]')) {
+    if (showCompleteButton || (e.target as HTMLElement).closest('[data-action-area]')) {
         return;
     }
      if(isSwiped) {
@@ -91,6 +109,13 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     onDelete(task.id);
   }
 
+  const handleCompleteClick = (e: React.MouseEvent | React.TouchEvent) => {
+    e.stopPropagation();
+    onToggleComplete(task.id);
+    setShowCompleteButton(false);
+  }
+
+
   return (
     <Card 
         className={cn(
@@ -105,7 +130,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     >
       <div 
         data-action-area
-        className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
+        className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300 z-20"
         style={{ transform: isSwiped ? 'translateX(0%)' : 'translateX(-100%)' }}
       >
         <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
@@ -158,6 +183,15 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
           )}
         </div>
       </div>
+      {showCompleteButton && !task.completed && (
+        <div 
+            data-action-area
+            className="absolute inset-0 bg-black/50 flex items-center justify-center z-30"
+            onClick={handleCompleteClick}
+        >
+            <CheckCircle className="w-16 h-16 text-white" />
+        </div>
+      )}
     </Card>
   );
 }
