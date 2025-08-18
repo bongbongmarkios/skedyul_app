@@ -234,29 +234,27 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                 {/* Profile Content */}
                 <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="md:col-span-1">
-                        <Card>
-                            <CardContent className="pt-6">
-                                <h3 className="font-semibold mb-4">About Me</h3>
-                                <div className="space-y-3 text-sm">
-                                    <div className="flex items-center">
-                                        <School className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>{isClient ? profile.school : <Skeleton className="h-4 w-40" />}</span>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>{isClient ? profile.location : <Skeleton className="h-4 w-24" />}</span>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>{isClient ? profile.email : <Skeleton className="h-4 w-40" />}</span>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <span>{isClient ? profile.phone : <Skeleton className="h-4 w-32" />}</span>
-                                    </div>
+                        <div>
+                            <h3 className="font-semibold mb-4">About Me</h3>
+                            <div className="space-y-3 text-sm">
+                                <div className="flex items-center">
+                                    <School className="w-4 h-4 mr-2 text-muted-foreground" />
+                                    <span>{isClient ? profile.school : <Skeleton className="h-4 w-40" />}</span>
                                 </div>
-                            </CardContent>
-                        </Card>
+                                <div className="flex items-center">
+                                    <MapPin className="w-4 h-4 mr-2 text-muted-foreground" />
+                                    <span>{isClient ? profile.location : <Skeleton className="h-4 w-24" />}</span>
+                                </div>
+                                <div className="flex items-center">
+                                    <Mail className="w-4 h-4 mr-2 text-muted-foreground" />
+                                    <span>{isClient ? profile.email : <Skeleton className="h-4 w-40" />}</span>
+                                </div>
+                                <div className="flex items-center">
+                                    <Phone className="w-4 h-4 mr-2 text-muted-foreground" />
+                                    <span>{isClient ? profile.phone : <Skeleton className="h-4 w-32" />}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div className="md:col-span-2">
                         <Card>
@@ -306,5 +304,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
 
     
 }
+
+    
 
     
