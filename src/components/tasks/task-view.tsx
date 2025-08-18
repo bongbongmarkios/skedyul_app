@@ -32,7 +32,7 @@ export function TaskView({ tasks, onEditTask, onDeleteTask }: TaskViewProps) {
     };
     
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
        {tasks.map(task => (
            <TaskCard 
             key={task.id} 
