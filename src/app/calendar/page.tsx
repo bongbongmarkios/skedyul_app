@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { TaskActionSheet } from '@/components/tasks/task-action-sheet';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { CalendarEventCard } from '@/components/calendar/calendar-event-card';
+import { Separator } from '@/components/ui/separator';
 
 
 export default function CalendarPage({ params, searchParams }: { params: any, searchParams: any }) {
@@ -150,6 +151,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
             </div>
             <div className="flex flex-col h-full">
                 <div className="mb-4">
+                    <Separator className="mb-4 lg:hidden" />
                     <h2 className="text-xl font-bold">
                         Tasks & Events for {date ? format(date, 'PPP') : '...'}
                     </h2>
