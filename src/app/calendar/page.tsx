@@ -115,7 +115,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
       setSelectedTaskForAction(item);
       setIsActionSheetOpen(true);
     } else { // It's a ScheduleItem
-      // Action sheet for schedule items can be added here if needed
+      // For now, clicking opens the edit dialog directly
       handleEditScheduleItem(item);
     }
   }
@@ -175,7 +175,8 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                                       key={`schedule-${item.id}`} 
                                       event={item} 
                                       onDelete={(id) => handleDeleteRequest('schedule', id)} 
-                                      onEdit={handleEditScheduleItem} 
+                                      onEdit={handleEditScheduleItem}
+                                      onClick={() => handleCardClick(item)}
                                     />
                                 )
                             )
