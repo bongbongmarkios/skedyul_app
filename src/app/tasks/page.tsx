@@ -16,6 +16,7 @@ import { TaskItem } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { useToast } from '@/hooks/use-toast';
 import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
+import { TaskActionSheet } from '@/components/tasks/task-action-sheet';
 
 const quickTaskSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
@@ -31,6 +32,9 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
 
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+
+  const [isActionSheetOpen, setIsActionSheetOpen] = useState(false);
+  const [selectedTaskForAction, setSelectedTaskForAction] = useState<TaskItem | null>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -60,6 +64,15 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
     setEditingTask(task);
     setIsTaskDialogOpen(true);
   };
+
+  const handleLongPressTask = (task: TaskItem) => {
+    setSelectedTaskForAction(task);
+    setIsActionSheetOpen(true);
+  };
+
+  const handleDeleteTask = (id: string) => {
+    setTasks(currentTasks => currentTasks.filter(task => task.id !== id));
+  };
   
   return (
     <div className="flex flex-col h-full">
@@ -69,7 +82,7 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
       </header>
       <main className="flex-1 p-4 overflow-auto">
         {isClient ? (
-            <TaskView tasks={tasks} onEditTask={handleEditTask} />
+            <TaskView tasks={tasks} onLongPressTask={handleLongPressTask} />
         ) : (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
                 <p className="text-lg font-semibold">Loading tasks...</p>
@@ -116,6 +129,13 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
         setTasks={setTasks}
         editingTask={editingTask}
         setEditingTask={setEditingTask}
+      />
+       <TaskActionSheet
+        isOpen={isActionSheetOpen}
+        setIsOpen={setIsActionSheetOpen}
+        task={selectedTaskForAction}
+        onEdit={handleEditTask}
+        onDelete={handleDeleteTask}
       />
     </div>
   );
