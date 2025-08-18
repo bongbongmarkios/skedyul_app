@@ -8,6 +8,7 @@ import * as z from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import type { TaskItem } from '@/lib/types';
 import { taskPriorities } from '@/lib/types';
+import { format } from 'date-fns';
 import {
   Sheet,
   SheetContent,
@@ -37,6 +38,7 @@ const taskSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
   completed: z.boolean().default(false),
   priority: z.enum(taskPriorities),
+  dueDate: z.string().optional(),
 });
 
 type TaskFormValues = z.infer<typeof taskSchema>;
@@ -49,6 +51,7 @@ interface AddTaskDialogProps {
   editingTask: TaskItem | null;
   setEditingTask: (item: TaskItem | null) => void;
   itemType?: 'Task' | 'Reminder';
+  defaultDate?: Date;
 }
 
 const colorPalette = [
@@ -70,7 +73,8 @@ export function AddTaskDialog({
   setTasks, 
   editingTask, 
   setEditingTask, 
-  itemType = 'Task' 
+  itemType = 'Task',
+  defaultDate
 }: AddTaskDialogProps) {
   const { toast } = useToast();
   const form = useForm<TaskFormValues>({
@@ -79,6 +83,7 @@ export function AddTaskDialog({
       title: '',
       completed: false,
       priority: 'Medium',
+      dueDate: '',
     },
   });
 
@@ -88,15 +93,17 @@ export function AddTaskDialog({
         title: editingTask.title,
         completed: editingTask.completed,
         priority: editingTask.priority,
+        dueDate: editingTask.dueDate ? format(new Date(editingTask.dueDate), 'yyyy-MM-dd') : '',
       });
     } else {
       form.reset({
         title: '',
         completed: false,
         priority: 'Medium',
+        dueDate: defaultDate ? format(defaultDate, 'yyyy-MM-dd') : '',
       });
     }
-  }, [editingTask, form, isOpen]);
+  }, [editingTask, form, isOpen, defaultDate]);
 
   const onSubmit = (data: TaskFormValues) => {
     const itemTypeLower = itemType.toLowerCase();
@@ -149,6 +156,19 @@ export function AddTaskDialog({
                           <FormMessage />
                           </FormItem>
                       )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="dueDate"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Due Date</FormLabel>
+                            <FormControl>
+                            <Input type="date" {...field} value={field.value || ''} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
                     />
                     <FormField
                       control={form.control}
