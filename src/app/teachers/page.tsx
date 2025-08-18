@@ -105,9 +105,9 @@ export default function TeachersPage({ params, searchParams }: { params: any, se
             <ChevronLeft className="w-6 h-6" />
         </Button>
         <h1 className="text-xl font-bold font-headline absolute left-1/2 -translate-x-1/2">Teachers</h1>
-        <Button variant="outline" size="sm" onClick={handleImportFromSchedule}>
-            <UserPlus className="mr-2 h-4 w-4" />
-            Import
+        <Button variant="outline" size="icon" onClick={handleImportFromSchedule}>
+            <UserPlus className="h-4 w-4" />
+            <span className="sr-only">Import from Schedule</span>
         </Button>
       </header>
       <main className="flex-1 p-4 overflow-auto">
