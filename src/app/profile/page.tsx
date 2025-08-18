@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { User, Mail, Phone, MapPin, Camera, ChevronLeft, School, BookOpen, Edit, CheckCircle, CalendarClock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ImageCropDialog } from '@/components/profile/image-crop-dialog';
@@ -85,7 +84,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
             
             const pastEvents: ActivityItem[] = schedule
                 .filter(item => {
-                    if (item.date) {
+                    if (item.date && item.endTime) {
                         const eventDate = parseISO(`${item.date}T${item.endTime}`);
                         return isPast(eventDate);
                     }
@@ -314,5 +313,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
 
     
 }
+
+    
 
     
