@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
+import { ScrollArea } from '../ui/scroll-area';
 
 const taskSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
@@ -76,9 +77,14 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
       setTasks(updatedTasks);
       toast({ title: 'Success', description: 'Task updated.' });
     } else {
-      // This part is for adding, but the user wants it simplified for editing.
-      // We will assume the Add Task Dialog is now only for editing.
-      // A new task can be added via the popover.
+      const newTask: TaskItem = {
+        id: uuidv4(),
+        title: data.title,
+        completed: data.completed,
+        priority: 'Medium',
+      };
+      setTasks(prevTasks => [newTask, ...prevTasks]);
+      toast({ title: 'Success', description: 'Task added.' });
     }
     setIsOpen(false);
     setEditingTask(null);
@@ -91,57 +97,58 @@ export function AddTaskDialog({ isOpen, setIsOpen, tasks, setTasks, editingTask,
           setEditingTask(null);
         }
     }}>
-      <SheetContent side="bottom" className="rounded-t-2xl h-auto bg-card/95 backdrop-blur-sm flex flex-col p-4 gap-2">
-        <SheetHeader className="text-center flex-shrink-0 mb-2">
+      <SheetContent side="bottom" className="rounded-t-2xl h-[90vh] bg-card/95 backdrop-blur-sm flex flex-col p-0">
+        <SheetHeader className="p-4 text-center flex-shrink-0">
           <SheetTitle>{editingTask ? 'Edit' : 'Add'} Task</SheetTitle>
           <SheetDescription>
             {editingTask ? 'Update the details of your task.' : 'Fill in the details for a new task.'}
           </SheetDescription>
         </SheetHeader>
-        <div className="p-2">
-            <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                      <FormItem>
-                      <FormLabel>Title</FormLabel>
-                      <FormControl>
-                          <Input placeholder="e.g. Finish math homework" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                      </FormItem>
-                  )}
-                />
-                <FormField
-                    control={form.control}
-                    name="completed"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                        <FormControl>
-                            <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            />
-                        </FormControl>
-                        <div className="space-y-1 leading-none">
-                            <FormLabel>
-                            Mark as completed
-                            </FormLabel>
-                        </div>
-                        </FormItem>
-                    )}
-                />
-                <SheetFooter className="pt-4 p-0">
-                    <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
-                    <Button type="submit">{editingTask ? 'Save Changes' : 'Add Task'}</Button>
-                </SheetFooter>
-            </form>
-            </Form>
-        </div>
+        <ScrollArea className="flex-grow">
+            <div className="p-4">
+                <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Title</FormLabel>
+                          <FormControl>
+                              <Input placeholder="e.g. Finish math homework" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="completed"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                                <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                                <FormLabel>
+                                Mark as completed
+                                </FormLabel>
+                            </div>
+                            </FormItem>
+                        )}
+                    />
+                </form>
+                </Form>
+            </div>
+        </ScrollArea>
+        <SheetFooter className="p-4 border-t mt-auto">
+            <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{editingTask ? 'Save Changes' : 'Add Task'}</Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
 }
-
