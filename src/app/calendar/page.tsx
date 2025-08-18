@@ -112,10 +112,8 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
 
   const handleCardClick = (item: TaskItem | ScheduleItem) => {
     if ('title' in item) { // It's a TaskItem
-      setSelectedTaskForAction(item);
-      setIsActionSheetOpen(true);
+      handleEditTask(item);
     } else { // It's a ScheduleItem
-      // For now, clicking opens the edit dialog directly
       handleEditScheduleItem(item);
     }
   }
