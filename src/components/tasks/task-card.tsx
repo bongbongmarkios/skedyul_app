@@ -76,16 +76,6 @@ export function TaskCard({ task, onEdit, onDelete, onToggleComplete }: TaskCardP
                 {task.completed ? 'Completed' : 'Mark as done'}
             </label>
         </div>
-        <div className="flex gap-1">
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleEditClick}>
-                <Edit className="h-4 w-4" />
-                <span className="sr-only">Edit Task</span>
-            </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={handleDeleteClick}>
-                <Trash2 className="h-4 w-4" />
-                <span className="sr-only">Delete Task</span>
-            </Button>
-        </div>
       </CardFooter>
     </Card>
   );
