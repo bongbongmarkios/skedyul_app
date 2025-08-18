@@ -23,6 +23,13 @@ const priorityColors = {
     'High': 'bg-red-500',
 };
 
+const FilledCircle = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <circle cx="12" cy="12" r="10" />
+    </svg>
+);
+
+
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const [isSwiped, setIsSwiped] = useState(false);
@@ -96,7 +103,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                 <div className="flex items-start gap-3 flex-1">
                      <div data-checkbox-area onClick={handleToggle} className="cursor-pointer mt-1">
                         {task.completed ? (
-                            <CheckCircle className="w-5 h-5 text-primary" />
+                            <FilledCircle className="w-5 h-5 text-primary" />
                         ) : (
                             <Circle className="w-5 h-5 text-muted-foreground" />
                         )}
@@ -137,4 +144,3 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     </Card>
   );
 }
-
