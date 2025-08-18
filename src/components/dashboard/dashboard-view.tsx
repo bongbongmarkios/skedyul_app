@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 import { getDay, parse, format, addDays, isToday, isTomorrow, isAfter } from 'date-fns';
 import { Skeleton } from '../ui/skeleton';
+import { Separator } from '../ui/separator';
 
 export function DashboardView() {
   const [schedule, setSchedule] = useLocalStorage<ScheduleItem[]>('schedule', []);
@@ -71,19 +72,19 @@ export function DashboardView() {
   };
 
   const renderEventList = (events: ScheduleItem[], title: string, subtitle: string) => (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{isClient ? subtitle : <Skeleton className="h-4 w-32" />}</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4">
+    <div className="space-y-4">
+      <div className="px-1">
+        <h2 className="text-xl font-bold">{title}</h2>
+        <p className="text-sm text-muted-foreground">{isClient ? subtitle : <Skeleton className="h-4 w-32" />}</p>
+      </div>
+      <div className="grid gap-4">
         {isClient ? (
           events.length > 0 ? (
             events.map(item => (
               <ScheduleItemCard key={item.id} item={item} onDelete={handleDelete} onEdit={handleEdit} />
             ))
           ) : (
-            <p className="text-sm text-muted-foreground">No events scheduled.</p>
+            <p className="text-sm text-muted-foreground px-1">No events scheduled.</p>
           )
         ) : (
             <div className="space-y-4">
@@ -91,14 +92,16 @@ export function DashboardView() {
                 <Skeleton className="h-24 w-full" />
             </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 
   return (
     <div className="space-y-6">
       {renderEventList(todayEvents, 'Today', todayFormatted)}
+      <Separator />
       {renderEventList(tomorrowEvents, 'Tomorrow', tomorrowFormatted)}
+      <Separator />
       {renderEventList(upcomingEvents, 'Upcoming this week', 'The rest of your scheduled events.')}
     </div>
   );
