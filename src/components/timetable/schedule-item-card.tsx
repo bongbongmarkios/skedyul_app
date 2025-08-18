@@ -61,6 +61,8 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   const [remainingTime, setRemainingTime] = useState('');
   const [progressColor, setProgressColor] = useState('hsl(var(--primary))'); // Muted Blue for upcoming
   const [notificationPermission, setNotificationPermission] = useState('default');
+  const [isSwiped, setIsSwiped] = useState(false);
+  const touchStartX = useRef<number | null>(null);
   
   const startingSoonNotified = useRef(false);
   const finishedNotified = useRef(false);
@@ -203,15 +205,45 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   }, [item.startTime, item.endTime, item.subject, item.day, item.date, notificationPermission]);
 
 
-  const handleEditClick = (e: React.MouseEvent) => {
+  const handleEditClick = (e: React.MouseEvent | React.TouchEvent) => {
     e.stopPropagation();
     onEdit(item);
   };
   
-  const handleDeleteClick = (e: React.MouseEvent) => {
+  const handleDeleteClick = (e: React.MouseEvent | React.TouchEvent) => {
     e.stopPropagation();
     onDelete(item.id);
   };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartX.current) return;
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchEndX - touchStartX.current;
+    if (diff > 50) { // Swiped right
+      setIsSwiped(true);
+    } else if (diff < -50) { // Swiped left
+      setIsSwiped(false);
+    }
+    touchStartX.current = null;
+  };
+  
+  const handleCardClick = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('[data-action-area]')) {
+        return;
+    }
+     if(isSwiped) {
+      e.stopPropagation();
+      e.preventDefault();
+      setIsSwiped(false);
+    } else {
+        setIsExpanded(!isExpanded)
+    }
+  }
+
 
   const safeProgress = Number.isNaN(progress) ? 0 : progress;
 
@@ -224,10 +256,32 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
 
   return (
     <div
-      className="rounded-lg flex text-white shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden"
+      className="rounded-lg relative flex text-white shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden"
       style={{ backgroundColor: item.color }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onClick={handleCardClick}
     >
-        <div className="p-2 w-28 flex flex-col items-center justify-center text-center bg-black bg-opacity-20 shrink-0">
+       <div
+          data-action-area
+          className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300 z-20"
+          style={{ transform: isSwiped ? 'translateX(0%)' : 'translateX(-100%)' }}
+        >
+          <Button variant="outline" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600 text-white" onClick={handleEditClick}>
+              <Edit className="w-5 h-5"/>
+          </Button>
+          <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDeleteClick}>
+              <Trash2 className="w-5 h-5"/>
+          </Button>
+        </div>
+
+      <div
+          className={cn(
+              "w-full h-full flex bg-black bg-opacity-20 transition-transform duration-300 relative z-10",
+              isSwiped && 'translate-x-[128px]'
+          )}
+        >
+        <div className="p-2 w-28 flex flex-col items-center justify-center text-center shrink-0">
            <div className="mb-1">{statusDisplay(status, countdown)}</div>
            <div className="relative w-24 h-24 flex items-center justify-center text-center">
               <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 100 100">
@@ -275,7 +329,6 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         </div>
         <div
             className="p-3 flex flex-col h-full flex-grow cursor-pointer min-w-0"
-            onClick={() => setIsExpanded(!isExpanded)}
         >
             <div className="flex-grow space-y-1">
                 <div className="flex justify-between items-start">
@@ -320,8 +373,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
             <div className={cn("flex justify-end gap-1 mt-2 transition-all h-0 overflow-hidden", isExpanded && "h-auto")}>
             </div>
         </div>
+      </div>
     </div>
   );
 }
-
-    
