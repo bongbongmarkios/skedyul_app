@@ -173,7 +173,7 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                         </button>
                     </div>
                     <div className="absolute -bottom-16 left-8">
-                        <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-background border-4 border-background shadow-lg relative group">
+                         <button onClick={() => profileInputRef.current?.click()} className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-background border-4 border-background shadow-lg relative group overflow-hidden">
                              {!isClient ? (
                                 <Skeleton className="w-full h-full rounded-full" />
                              ) : (
@@ -187,10 +187,10 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
                                     key={profilePic || 'profile-placeholder'}
                                 />
                              )}
-                            <button onClick={() => profileInputRef.current?.click()} className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                 <Camera className="w-8 h-8 text-white" />
-                            </button>
-                        </div>
+                            </div>
+                        </button>
                     </div>
                 </div>
                 
@@ -317,3 +317,4 @@ export default function ProfilePage({ params, searchParams }: { params: any, sea
     
 
     
+
