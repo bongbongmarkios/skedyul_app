@@ -4,7 +4,7 @@
 import { ScheduleItem } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Clock, Edit, StickyNote, Trash2, Check } from 'lucide-react';
+import { Clock, Edit, StickyNote, Trash2, Check, Globe } from 'lucide-react';
 import { parse, format, differenceInSeconds, isPast, isFuture } from 'date-fns';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -32,8 +32,10 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick, onToggleCo
     setIsClient(true);
   }, []);
 
+  const isAllDay = event.startTime === '00:00' && event.endTime === '23:59';
+
   const { startTime, endTime } = useMemo(() => {
-    if (!isClient || !event.date) return { startTime: null, endTime: null };
+    if (!isClient || !event.date || isAllDay) return { startTime: null, endTime: null };
     
     const eventDateStr = `${event.date}T00:00:00`;
     const eventDate = new Date(eventDateStr);
@@ -45,7 +47,7 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick, onToggleCo
       return { startTime: null, endTime: null };
     }
     return { startTime: start, endTime: end };
-  }, [event.date, event.startTime, event.endTime, isClient]);
+  }, [event.date, event.startTime, event.endTime, isClient, isAllDay]);
 
   useEffect(() => {
     if (!startTime || !endTime || event.completed) {
@@ -169,13 +171,13 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick, onToggleCo
         </Button>
       </div>
        <div className={cn("flex w-full h-full transition-transform duration-300", isSwiped && 'translate-x-[128px]')}>
-          <div 
+          { !isAllDay && <div 
             className={cn(
               "absolute top-0 left-0 h-full transition-colors duration-500",
               event.completed && "opacity-50"
             )}
             style={{ width: `${safeProgress}%`, backgroundColor: progressColor }}
-          />
+          />}
           <div className={cn("absolute w-2 shrink-0 h-full", event.completed && "opacity-50")} style={{ backgroundColor: event.color }} />
           <div className="p-3 pl-4 flex-grow min-w-0 relative z-10">
               <div className="flex justify-between items-start gap-2">
@@ -188,8 +190,17 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick, onToggleCo
                         "text-xs flex items-center gap-1.5 mt-1",
                          event.completed ? "text-muted-foreground/80" : "text-card-foreground/80"
                       )}>
-                          <Clock className="w-3 h-3" />
-                          <span>{formatTime12h(event.startTime)} - {formatTime12h(event.endTime)}</span>
+                          {isAllDay ? (
+                            <>
+                              <Globe className="w-3 h-3" />
+                              <span>All Day</span>
+                            </>
+                          ) : (
+                            <>
+                              <Clock className="w-3 h-3" />
+                              <span>{formatTime12h(event.startTime)} - {formatTime12h(event.endTime)}</span>
+                            </>
+                          )}
                       </p>
                   </div>
               </div>

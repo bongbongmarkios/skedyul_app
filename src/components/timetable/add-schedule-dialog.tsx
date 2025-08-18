@@ -46,12 +46,17 @@ const scheduleSchema = z.object({
   teacher: z.string().optional(),
   semester: z.enum(semesters),
   day: z.enum(daysOfWeek),
-  startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format.'),
-  endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format.'),
+  startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format.').optional().or(z.literal('')),
+  endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format.').optional().or(z.literal('')),
   notes: z.string().optional(),
   color: z.string().optional(),
   date: z.string().optional(),
-}).refine(data => !data.startTime || !data.endTime || data.startTime < data.endTime, {
+}).refine(data => {
+  if (data.startTime && data.endTime) {
+    return data.startTime < data.endTime;
+  }
+  return true;
+}, {
   message: 'End time must be after start time.',
   path: ['endTime'],
 });
@@ -126,12 +131,17 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
   }, [editingItem, form, isOpen, defaultDate, isEventMode]);
 
   const onSubmit = (data: ScheduleFormValues) => {
-    const dataToSave: Partial<ScheduleItem> = { ...data };
+    const dataToSave: Partial<ScheduleItem> & { startTime?: string, endTime?: string } = { ...data };
     
     if(isEventMode && data.date) {
         dataToSave.day = daysOfWeek[(getDay(new Date(data.date)) + 6) % 7];
     } else if (!isEventMode) {
         delete dataToSave.date;
+    }
+
+    if (!data.startTime || !data.endTime) {
+      dataToSave.startTime = '00:00';
+      dataToSave.endTime = '23:59';
     }
 
 
@@ -189,7 +199,7 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                             <FormItem>
                                 <FormLabel>Date</FormLabel>
                                 <FormControl>
-                                <Input type="date" {...field} />
+                                <Input type="date" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -203,9 +213,9 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                             name="startTime"
                             render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Start Time</FormLabel>
+                                <FormLabel>Start Time (Optional)</FormLabel>
                                 <FormControl>
-                                <Input type="time" {...field} />
+                                <Input type="time" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -216,9 +226,9 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
                             name="endTime"
                             render={({ field }) => (
                             <FormItem>
-                                <FormLabel>End Time</FormLabel>
+                                <FormLabel>End Time (Optional)</FormLabel>
                                 <FormControl>
-                                <Input type="time" {...field} />
+                                <Input type="time" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -366,4 +376,5 @@ export function AddScheduleDialog({ isOpen, setIsOpen, schedule, setSchedule, ed
     
 
     
+
 
