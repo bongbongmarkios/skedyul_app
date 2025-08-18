@@ -71,6 +71,16 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     setIsSwiped(false);
   }
 
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onDelete(task.id);
+  }
+
+  const handleEdit = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onEdit(task);
+  }
+
   return (
     <Card 
         className={cn(
@@ -81,9 +91,12 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
       <div 
         data-action-area
         className="absolute top-0 right-0 h-full flex items-center justify-center transition-transform duration-300"
-        style={{ transform: isSwiped ? 'translateX(0)' : 'translateX(100%)' }}
+        style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(100% + 1px))` }}
       >
-        <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={() => onDelete(task.id)}>
+        <Button variant="default" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600" onClick={handleEdit}>
+            <Edit className="w-5 h-5"/>
+        </Button>
+        <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
             <Trash2 className="w-5 h-5"/>
         </Button>
       </div>
@@ -92,7 +105,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         className={cn(
             "w-full h-full bg-card transition-transform duration-300 relative z-10",
             task.completed && 'bg-muted/50',
-            isSwiped && '-translate-x-[64px]'
+            isSwiped && '-translate-x-[128px]' // 64px * 2 buttons
         )}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
