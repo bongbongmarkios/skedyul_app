@@ -47,24 +47,27 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
     setIsClient(true);
   }, []);
 
-  const eventDays = React.useMemo(() => {
-    if (!isClient) return [];
+  const { eventDays, reminderDays } = React.useMemo(() => {
+    if (!isClient) return { eventDays: [], reminderDays: [] };
     
-    const datesWithEventsOrTasks = new Set<string>();
-    
+    const eventDates = new Set<string>();
     schedule.forEach(item => {
         if (item.date) {
-            datesWithEventsOrTasks.add(item.date);
+            eventDates.add(item.date);
         }
     });
 
+    const reminderDates = new Set<string>();
     tasks.forEach(task => {
         if (task.dueDate) {
-            datesWithEventsOrTasks.add(task.dueDate);
+            reminderDates.add(task.dueDate);
         }
     });
 
-    return Array.from(datesWithEventsOrTasks).map(dateStr => parseISO(dateStr));
+    return {
+        eventDays: Array.from(eventDates).map(dateStr => parseISO(dateStr)),
+        reminderDays: Array.from(reminderDates).map(dateStr => parseISO(dateStr))
+    };
   }, [schedule, tasks, isClient]);
 
 
@@ -177,8 +180,11 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                     selected={date}
                     onSelect={setDate}
                     className="w-full"
-                    modifiers={{ events: eventDays }}
-                    modifiersClassNames={{ events: 'has-event' }}
+                    modifiers={{ events: eventDays, reminders: reminderDays }}
+                    modifiersClassNames={{ 
+                        events: 'has-event',
+                        reminders: 'has-reminder'
+                    }}
                 />
             </div>
             <div className="flex flex-col h-full p-4">

@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -89,6 +90,26 @@
      @apply bg-primary;
   }
   .rdp-day_selected.has-event::after {
+    @apply bg-primary-foreground;
+  }
+  .has-reminder::after {
+    content: '';
+    @apply absolute bottom-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-green-500;
+  }
+  .dark .has-reminder::after {
+     @apply bg-green-400;
+  }
+  .rdp-day_selected.has-reminder::after {
+    @apply bg-white;
+  }
+  .has-event.has-reminder::after {
+    @apply translate-x-0;
+  }
+  .has-event.has-reminder::before {
+    content: '';
+    @apply absolute bottom-2 left-1/2 -translate-x-full w-1.5 h-1.5 rounded-full bg-primary;
+  }
+  .rdp-day_selected.has-event.has-reminder::before {
     @apply bg-primary-foreground;
   }
 }
