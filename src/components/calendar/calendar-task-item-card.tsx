@@ -15,8 +15,8 @@ interface CalendarTaskItemCardProps {
 }
 
 const priorityColors: { [key in TaskItem['priority']]: string } = {
-    'Low': 'bg-green-500',
-    'Medium': 'bg-yellow-500',
+    'Low': 'bg-yellow-500',
+    'Medium': 'bg-green-500',
     'High': 'bg-red-500',
 };
 
@@ -56,3 +56,5 @@ export function CalendarTaskItemCard({ task, onToggleComplete }: CalendarTaskIte
     </Card>
   );
 }
+
+    

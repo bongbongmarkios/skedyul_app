@@ -17,9 +17,9 @@ interface TaskCardProps {
     onDelete: (id: string) => void;
 }
 
-const priorityColors = {
-    'Low': 'bg-green-500',
-    'Medium': 'bg-yellow-500',
+const priorityColors: { [key in TaskItem['priority']]: string } = {
+    'Low': 'bg-yellow-500',
+    'Medium': 'bg-green-500',
     'High': 'bg-red-500',
 };
 
@@ -144,9 +144,10 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                         {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through", textColorIsDark ? "text-black/80" : "text-white/80" )}>{task.description}</CardDescription>}
                     </div>
                 </div>
-                <Badge variant={task.completed ? 'outline' : 'secondary'} className={cn(
+                <Badge variant={task.completed ? 'outline' : 'default'} className={cn(
                     "shrink-0",
-                    !task.completed && (textColorIsDark ? 'bg-black/10 border-transparent text-black/70' : 'bg-white/20 border-transparent text-white')
+                    !task.completed && priorityColors[task.priority],
+                    !task.completed && 'text-white'
                 )}>
                     {task.priority}
                 </Badge>
@@ -175,3 +176,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   );
 }
 
+
+
+    
