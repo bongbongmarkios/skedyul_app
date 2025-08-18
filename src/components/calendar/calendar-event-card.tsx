@@ -19,6 +19,7 @@ interface CalendarEventCardProps {
 export function CalendarEventCard({ event, onEdit, onDelete }: CalendarEventCardProps) {
   const [progress, setProgress] = useState(0);
   const [isClient, setIsClient] = useState(false);
+  const [progressColor, setProgressColor] = useState('hsl(var(--primary))');
 
   useEffect(() => {
     setIsClient(true);
@@ -47,8 +48,10 @@ export function CalendarEventCard({ event, onEdit, onDelete }: CalendarEventCard
 
       if (isFuture(startTime)) {
         setProgress(0);
+        setProgressColor('#81C784'); // Green for upcoming
       } else if (isPast(endTime)) {
         setProgress(100);
+        setProgressColor('hsl(var(--destructive))'); // Red for done
         clearInterval(timer);
       } else { // In progress
         const totalDurationSecs = differenceInSeconds(endTime, startTime);
@@ -57,11 +60,12 @@ export function CalendarEventCard({ event, onEdit, onDelete }: CalendarEventCard
             ? Math.min(100, (secondsSinceStart / totalDurationSecs) * 100) 
             : 0;
         setProgress(elapsedPercentage);
+        setProgressColor(event.color || 'hsl(var(--primary))');
       }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [startTime, endTime]);
+  }, [startTime, endTime, event.color]);
 
 
   const formatTime12h = (time: string) => {
@@ -75,10 +79,10 @@ export function CalendarEventCard({ event, onEdit, onDelete }: CalendarEventCard
 
 
   return (
-    <Card className="flex overflow-hidden transition-all hover:shadow-md relative">
+    <Card className="flex overflow-hidden transition-all hover:shadow-md relative bg-card">
         <div 
-          className="absolute top-0 left-0 h-full bg-black/20"
-          style={{ width: `${safeProgress}%`}}
+          className="absolute top-0 left-0 h-full transition-colors duration-500"
+          style={{ width: `${safeProgress}%`, backgroundColor: progressColor }}
         />
         <div className="absolute w-2 shrink-0 h-full" style={{ backgroundColor: event.color }} />
         <div className="p-3 pl-4 flex-grow min-w-0 relative z-10">
@@ -91,10 +95,10 @@ export function CalendarEventCard({ event, onEdit, onDelete }: CalendarEventCard
                     </p>
                 </div>
                  <div className="flex-shrink-0 flex gap-1">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-card-foreground/80 hover:text-card-foreground hover:bg-white/20" onClick={() => onEdit(event)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 text-card-foreground/80 hover:text-card-foreground hover:bg-black/10 dark:hover:bg-white/10" onClick={() => onEdit(event)}>
                         <Edit className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive/80 hover:text-destructive hover:bg-destructive/20" onClick={() => onDelete(event.id)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive/80 hover:text-destructive hover:bg-destructive/10" onClick={() => onDelete(event.id)}>
                         <Trash2 className="w-4 h-4" />
                     </Button>
                 </div>
