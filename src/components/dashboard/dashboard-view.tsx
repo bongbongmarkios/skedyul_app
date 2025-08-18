@@ -5,7 +5,6 @@
 import { useState, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { ScheduleItem, daysOfWeek } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
 import { getDay, parse, format, addDays, isToday, isTomorrow, isAfter } from 'date-fns';
 import { Skeleton } from '../ui/skeleton';
@@ -23,6 +22,11 @@ export function DashboardView() {
   // These are client-side only operations
   useEffect(() => {
     setIsClient(true);
+  }, []);
+  
+  useEffect(() => {
+    if (!isClient) return;
+
     const now = new Date();
     setTodayFormatted(format(now, 'eeee, MMMM do'));
     setTomorrowFormatted(format(addDays(now, 1), 'eeee, MMMM do'));
@@ -58,7 +62,7 @@ export function DashboardView() {
     setTomorrowEvents(tomorrow);
     setUpcomingEvents(upcoming);
 
-  }, [schedule]);
+  }, [schedule, isClient]);
 
 
   const handleDelete = (id: string) => {
@@ -75,7 +79,7 @@ export function DashboardView() {
     <div className="space-y-4">
       <div className="px-1">
         <h2 className="text-xl font-bold">{title}</h2>
-        <p className="text-sm text-muted-foreground">{isClient ? subtitle : <Skeleton className="h-4 w-32" />}</p>
+        <div className="text-sm text-muted-foreground">{isClient ? subtitle : <Skeleton className="h-4 w-32" />}</div>
       </div>
       <div className="grid gap-4">
         {isClient ? (
