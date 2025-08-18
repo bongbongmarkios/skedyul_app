@@ -7,10 +7,11 @@ import { TaskCard } from './task-card';
 
 interface TaskViewProps {
     tasks: TaskItem[];
-    onLongPressTask: (task: TaskItem) => void;
+    onEditTask: (task: TaskItem) => void;
+    onDeleteTask: (id: string) => void;
 }
 
-export function TaskView({ tasks, onLongPressTask }: TaskViewProps) {
+export function TaskView({ tasks, onEditTask, onDeleteTask }: TaskViewProps) {
     const [,setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
 
     if (tasks.length === 0) {
@@ -37,7 +38,8 @@ export function TaskView({ tasks, onLongPressTask }: TaskViewProps) {
             key={task.id} 
             task={task} 
             onToggleComplete={handleToggleComplete}
-            onLongPress={onLongPressTask}
+            onEdit={onEditTask}
+            onDelete={onDeleteTask}
             />
        ))}
     </div>

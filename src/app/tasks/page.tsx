@@ -16,7 +16,8 @@ import { TaskItem } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { useToast } from '@/hooks/use-toast';
 import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
-import { TaskActionSheet } from '@/components/tasks/task-action-sheet';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+
 
 const quickTaskSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
@@ -33,8 +34,9 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
 
-  const [isActionSheetOpen, setIsActionSheetOpen] = useState(false);
-  const [selectedTaskForAction, setSelectedTaskForAction] = useState<TaskItem | null>(null);
+  const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [taskToDelete, setTaskToDelete] = useState<string | null>(null);
+
 
   useEffect(() => {
     setIsClient(true);
@@ -65,13 +67,18 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
     setIsTaskDialogOpen(true);
   };
 
-  const handleLongPressTask = (task: TaskItem) => {
-    setSelectedTaskForAction(task);
-    setIsActionSheetOpen(true);
+  const handleDeleteRequest = (id: string) => {
+    setTaskToDelete(id);
+    setIsAlertOpen(true);
   };
 
-  const handleDeleteTask = (id: string) => {
-    setTasks(currentTasks => currentTasks.filter(task => task.id !== id));
+  const confirmDelete = () => {
+    if (taskToDelete) {
+      setTasks(currentTasks => currentTasks.filter(task => task.id !== taskToDelete));
+      setTaskToDelete(null);
+      toast({ title: 'Success', description: 'Task deleted.' });
+    }
+    setIsAlertOpen(false);
   };
   
   return (
@@ -82,7 +89,11 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
       </header>
       <main className="flex-1 p-4 overflow-auto">
         {isClient ? (
-            <TaskView tasks={tasks} onLongPressTask={handleLongPressTask} />
+            <TaskView 
+              tasks={tasks} 
+              onEditTask={handleEditTask}
+              onDeleteTask={handleDeleteRequest}
+            />
         ) : (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
                 <p className="text-lg font-semibold">Loading tasks...</p>
@@ -130,13 +141,20 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
         editingTask={editingTask}
         setEditingTask={setEditingTask}
       />
-       <TaskActionSheet
-        isOpen={isActionSheetOpen}
-        setIsOpen={setIsActionSheetOpen}
-        task={selectedTaskForAction}
-        onEdit={handleEditTask}
-        onDelete={handleDeleteTask}
-      />
+      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete this task from your list.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setTaskToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Continue</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
     </div>
   );
 }
