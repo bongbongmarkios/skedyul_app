@@ -3,11 +3,11 @@
 
 import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Edit, Trash2, Calendar, Book, Tag } from 'lucide-react';
+import { Edit, Trash2, Calendar, Book } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
@@ -66,6 +66,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   const handleCheckboxClick = (e: React.MouseEvent) => {
     // Prevent the card's click handler from firing when the checkbox is clicked.
     e.stopPropagation();
+    onToggleComplete(task.id);
   };
 
 
@@ -83,7 +84,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         onMouseUp={handlePressEnd}
         onMouseLeave={handlePressEnd}
     >
-      <CardHeader>
+      <CardHeader className="p-4">
         <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3 flex-1">
                  <Checkbox 
@@ -94,8 +95,8 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                     onClick={handleCheckboxClick}
                  />
                  <div className="flex-1">
-                    <CardTitle className={cn("text-lg", task.completed && "line-through")}>{task.title}</CardTitle>
-                    {task.description && <CardDescription className={cn("mt-1", task.completed && "line-through")}>{task.description}</CardDescription>}
+                    <CardTitle className={cn("text-base", task.completed && "line-through")}>{task.title}</CardTitle>
+                    {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through")}>{task.description}</CardDescription>}
                  </div>
             </div>
             <Badge variant={task.completed ? 'outline' : 'default'} className={cn(
@@ -107,22 +108,24 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
             </Badge>
         </div>
       </CardHeader>
-      <CardContent className="flex-grow space-y-3">
-        {task.dueDate && (
-             <div className="flex items-center text-sm ml-9">
-                <Calendar className="mr-2 h-4 w-4" />
-                <span>Due: {format(parseISO(task.dueDate), 'PPP')}</span>
+      {(task.dueDate || task.subject) && (
+        <CardContent className="p-4 pt-0">
+            <div className="space-y-2 text-xs ml-7">
+                {task.dueDate && (
+                    <div className="flex items-center">
+                        <Calendar className="mr-2 h-3.5 w-3.5" />
+                        <span>Due: {format(parseISO(task.dueDate), 'PPP')}</span>
+                    </div>
+                )}
+                {task.subject && (
+                    <div className="flex items-center">
+                        <Book className="mr-2 h-3.5 w-3.5" />
+                        <span>{task.subject}</span>
+                    </div>
+                )}
             </div>
-        )}
-        {task.subject && (
-            <div className="flex items-center text-sm ml-9">
-                <Book className="mr-2 h-4 w-4" />
-                <span>{task.subject}</span>
-            </div>
-        )}
       </CardContent>
-      <CardFooter className="flex justify-between items-center h-2">
-      </CardFooter>
+      )}
       
        {/* Action Buttons Overlay */}
        <div className={cn(
