@@ -38,36 +38,21 @@ const isColorLight = (hexColor?: string): boolean => {
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const [isSwiped, setIsSwiped] = useState(false);
-  const [showCompleteButton, setShowCompleteButton] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
-  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const textColorIsDark = isColorLight(task.color);
 
   const handlePressStart = (e: React.TouchEvent) => {
     touchStartX.current = e.targetTouches[0].clientX;
     touchEndX.current = e.targetTouches[0].clientX;
-    longPressTimer.current = setTimeout(() => {
-        // Long press detected
-        setShowCompleteButton(true);
-        longPressTimer.current = null; // Clear timer ref
-    }, 500); // 500ms for long press
   };
 
   const handlePressMove = (e: React.TouchEvent) => {
-    if (longPressTimer.current) {
-        clearTimeout(longPressTimer.current);
-        longPressTimer.current = null;
-    }
     touchEndX.current = e.targetTouches[0].clientX;
   };
 
   const handlePressEnd = () => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-      // It's a tap or a short press, not a long press
-      if (touchStartX.current && touchEndX.current) {
+    if (touchStartX.current && touchEndX.current) {
         const diff = touchEndX.current - touchStartX.current;
         if (Math.abs(diff) < 10) { // It's a tap
             if (!isSwiped) {
@@ -78,21 +63,13 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         } else if (diff > 50) { // Swiped right
             setIsSwiped(true);
         }
-      }
-    } else {
-        // This means long press was already triggered
-        // or it was a swipe. We can reset swipe state here if needed
-        setTimeout(() => {
-            if (showCompleteButton) setShowCompleteButton(false);
-            if (isSwiped) setIsSwiped(false);
-        }, 200);
     }
     touchStartX.current = null;
     touchEndX.current = null;
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    if (showCompleteButton || (e.target as HTMLElement).closest('[data-action-area]')) {
+    if ((e.target as HTMLElement).closest('[data-action-area]')) {
         return;
     }
      if(isSwiped) {
@@ -108,13 +85,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     e.stopPropagation();
     onDelete(task.id);
   }
-
-  const handleCompleteClick = (e: React.MouseEvent | React.TouchEvent) => {
-    e.stopPropagation();
-    onToggleComplete(task.id);
-    setShowCompleteButton(false);
-  }
-
 
   return (
     <Card 
@@ -183,15 +153,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
           )}
         </div>
       </div>
-      {showCompleteButton && !task.completed && (
-        <div 
-            data-action-area
-            className="absolute inset-0 bg-black/50 flex items-center justify-center z-30"
-            onClick={handleCompleteClick}
-        >
-            <CheckCircle className="w-16 h-16 text-white" />
-        </div>
-      )}
     </Card>
   );
 }
