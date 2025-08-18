@@ -151,14 +151,11 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
         className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
         style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(-100% - 1px))` }}
       >
-        <Button variant="default" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600" onClick={handleEdit}>
-            <Edit className="w-5 h-5"/>
-        </Button>
         <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
             <Trash2 className="w-5 h-5"/>
         </Button>
       </div>
-       <div className={cn("flex w-full h-full transition-transform duration-300", isSwiped && 'translate-x-[128px]')}>
+       <div className={cn("flex w-full h-full transition-transform duration-300", isSwiped && 'translate-x-[64px]')}>
           <div 
             className="absolute top-0 left-0 h-full transition-colors duration-500"
             style={{ width: `${safeProgress}%`, backgroundColor: progressColor }}
