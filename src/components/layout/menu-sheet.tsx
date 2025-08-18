@@ -18,10 +18,10 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
   const pathname = usePathname();
 
   const menuItems = [
-    { href: '/profile', label: 'Profile', icon: User },
-    { href: '/teachers', label: 'Teachers', icon: BookUser },
-    { href: '/grade', label: 'Grade', icon: GraduationCap },
-    { href: '/settings', label: 'Settings', icon: Settings },
+    { href: '/profile', label: 'Profile', icon: User, color: 'bg-blue-500/20 text-blue-700 dark:text-blue-400' },
+    { href: '/teachers', label: 'Teachers', icon: BookUser, color: 'bg-purple-500/20 text-purple-700 dark:text-purple-400' },
+    { href: '/grade', label: 'Grade', icon: GraduationCap, color: 'bg-green-500/20 text-green-700 dark:text-green-400' },
+    { href: '/settings', label: 'Settings', icon: Settings, color: 'bg-gray-500/20 text-gray-700 dark:text-gray-400' },
   ];
 
   return (
@@ -39,14 +39,18 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
           {menuItems.map((item, index) => (
              <div key={item.href} className="flex">
                 <Button
-                    variant={pathname === item.href ? 'default' : 'outline'}
+                    variant={'outline'}
                     asChild
                     onClick={() => setIsOpen(false)}
-                    className="w-full h-full"
+                    className={cn(
+                      "w-full h-full rounded-[50px] border-0 flex flex-col justify-center items-center gap-2 py-4",
+                      item.color,
+                      pathname === item.href ? "ring-2 ring-primary" : ""
+                    )}
                 >
-                    <Link href={item.href} className="flex flex-col justify-center items-center gap-2">
+                    <Link href={item.href}>
                         <item.icon className="h-8 w-8" />
-                        <span className="text-base">{item.label}</span>
+                        <span className="text-base font-semibold">{item.label}</span>
                     </Link>
                 </Button>
             </div>
@@ -56,3 +60,4 @@ export function MenuSheet({ isOpen, setIsOpen }: MenuSheetProps) {
     </Sheet>
   );
 }
+
