@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Book, Edit, Trash2, Circle, CheckCircle } from 'lucide-react';
+import { Calendar, Book, Edit, Trash2, Circle, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { Button } from '../ui/button';
@@ -35,8 +35,8 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   const [isSwiped, setIsSwiped] = useState(false);
 
   const handlePressStart = (e: React.TouchEvent | React.MouseEvent) => {
-    // Prevent starting a swipe if the click is on the checkbox
-    if ((e.target as HTMLElement).closest('[data-checkbox-area]')) {
+    // Prevent starting a swipe if the click is on the checkbox or an action button
+    if ((e.target as HTMLElement).closest('[data-checkbox-area]') || (e.target as HTMLElement).closest('[data-action-area]')) {
         return;
     }
     longPressTimer.current = setTimeout(() => {
@@ -51,7 +51,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('[data-checkbox-area]')) {
+    if ((e.target as HTMLElement).closest('[data-checkbox-area]') || (e.target as HTMLElement).closest('[data-action-area]')) {
         return;
     }
     if(isSwiped) {
@@ -65,6 +65,11 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     e.stopPropagation();
     onToggleComplete(task.id);
   }
+  
+  const handleBack = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsSwiped(false);
+  }
 
   return (
     <Card 
@@ -74,9 +79,13 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         )}
     >
       <div 
+        data-action-area
         className="absolute top-0 right-0 h-full flex items-center justify-center transition-transform duration-300"
         style={{ transform: isSwiped ? 'translateX(0)' : 'translateX(100%)' }}
       >
+        <Button variant="ghost" size="icon" className="w-16 h-full rounded-none" onClick={handleBack}>
+            <ChevronRight className="w-5 h-5"/>
+        </Button>
         <Button variant="ghost" size="icon" className="w-16 h-full rounded-none" onClick={() => onEdit(task)}>
             <Edit className="w-5 h-5"/>
         </Button>
@@ -89,7 +98,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         className={cn(
             "w-full h-full bg-card transition-transform duration-300 relative z-10",
             task.completed && 'bg-muted/50',
-            isSwiped && '-translate-x-32'
+            isSwiped && '-translate-x-[192px]'
         )}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
