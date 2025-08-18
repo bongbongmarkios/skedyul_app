@@ -46,17 +46,12 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
       (task) => task.dueDate && isSameDay(parseISO(task.dueDate), date)
     );
       
-    const dayOfWeek = daysOfWeek[(getDay(date) + 6) % 7];
-    const scheduleForDay: ScheduleItem[] = schedule.filter(item => {
-        // Show recurring items for the day of the week if they don't have a specific date
-        if (!item.date) {
-            return item.day === dayOfWeek;
-        }
-        // Show items with a specific date if it matches
-        return isSameDay(parseISO(item.date), date);
+    // Only show schedule items with a specific date (i.e., events)
+    const eventsForDay: ScheduleItem[] = schedule.filter(item => {
+        return item.date && isSameDay(parseISO(item.date), date);
     });
     
-    const combinedItems = [...tasksForDay, ...scheduleForDay].sort((a, b) => {
+    const combinedItems = [...tasksForDay, ...eventsForDay].sort((a, b) => {
         const timeA = 'startTime' in a && a.startTime ? a.startTime : '00:00';
         const timeB = 'startTime' in b && b.startTime ? b.startTime : '00:00';
         if (timeA && timeB) {
