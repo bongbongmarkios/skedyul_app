@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Book, Edit, Trash2, CheckCircle } from 'lucide-react';
+import { Calendar, Book, Edit, Trash2, CheckCircle, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { Button } from '../ui/button';
@@ -35,6 +35,12 @@ const isColorLight = (hexColor?: string): boolean => {
     return luminance > 186; // Threshold for light color
 };
 
+const FilledCircle = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <circle cx="12" cy="12" r="10" />
+    </svg>
+);
+
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const [isSwiped, setIsSwiped] = useState(false);
@@ -56,10 +62,10 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         const diff = touchEndX.current - touchStartX.current;
         if (Math.abs(diff) < 10) { // It's a tap
             if (!isSwiped) {
-              onEdit(task);
+              // onEdit(task);
             }
         } else if (diff < -50) { // Swiped left
-            onToggleComplete(task.id);
+            setIsSwiped(true);
         } else if (diff > 50) { // Swiped right
             setIsSwiped(true);
         }
@@ -69,7 +75,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('[data-action-area]')) {
+    if ((e.target as HTMLElement).closest('[data-action-area]') || (e.target as HTMLElement).closest('[data-checkbox-area]')) {
         return;
     }
      if(isSwiped) {
@@ -85,6 +91,11 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     e.stopPropagation();
     onDelete(task.id);
   }
+  
+  const handleToggleCompleteClick = (e: React.MouseEvent | React.TouchEvent) => {
+    e.stopPropagation();
+    onToggleComplete(task.id);
+  };
 
   return (
     <Card 
@@ -116,41 +127,50 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         )}
         style={{ backgroundColor: task.completed ? undefined : task.color }}
       >
-        <div className="flex flex-col h-full">
-          <CardHeader className="p-4 flex-grow">
-            <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3 flex-1">
-                    <div className="flex-1">
-                        <CardTitle className={cn("text-base", task.completed && "line-through")}>{task.title}</CardTitle>
-                        {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through", textColorIsDark ? "text-black/80" : "text-white/80" )}>{task.description}</CardDescription>}
+        <div className="flex h-full">
+          <div data-checkbox-area className="flex items-center justify-center p-3 cursor-pointer" onClick={handleToggleCompleteClick}>
+             {task.completed ? (
+                  <FilledCircle className={cn("w-5 h-5", textColorIsDark ? 'text-black/80' : 'text-white/80')} />
+              ) : (
+                  <Circle className={cn("w-5 h-5", textColorIsDark ? 'text-black/70' : 'text-white/70')} />
+              )}
+          </div>
+          <div className="flex flex-col flex-grow min-w-0">
+            <CardHeader className="p-4 flex-grow pb-2">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3 flex-1">
+                        <div className="flex-1">
+                            <CardTitle className={cn("text-base", task.completed && "line-through")}>{task.title}</CardTitle>
+                            {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through", textColorIsDark ? "text-black/80" : "text-white/80" )}>{task.description}</CardDescription>}
+                        </div>
                     </div>
+                    <Badge variant={task.completed ? 'outline' : 'default'} className={cn(
+                        "shrink-0",
+                        !task.completed && priorityColors[task.priority],
+                        !task.completed && 'text-white'
+                    )}>
+                        {task.priority}
+                    </Badge>
                 </div>
-                <Badge variant={task.completed ? 'outline' : 'default'} className={cn(
-                    "shrink-0",
-                    !task.completed && priorityColors[task.priority],
-                    !task.completed && 'text-white'
-                )}>
-                    {task.priority}
-                </Badge>
+            </CardHeader>
+            
+            {(task.dueDate || task.subject) && (
+                    <CardContent className={cn("px-4 pt-0 pb-4 space-y-2 text-xs", textColorIsDark ? "text-black/80" : "text-white/80")}>
+                        {task.dueDate && (
+                            <div className="flex items-center">
+                                <Calendar className="mr-2 h-3.5 w-3.5" />
+                                <span>Due: {format(parseISO(task.dueDate), 'PPP')}</span>
+                            </div>
+                        )}
+                        {task.subject && (
+                            <div className="flex items-center">
+                                <Book className="mr-2 h-3.5 w-3.5" />
+                                <span>{task.subject}</span>
+                            </div>
+                        )}
+                    </CardContent>
+            )}
             </div>
-          </CardHeader>
-          
-          {(task.dueDate || task.subject) && (
-                <CardContent className={cn("px-4 pt-0 pb-4 space-y-2 text-xs", textColorIsDark ? "text-black/80" : "text-white/80")}>
-                    {task.dueDate && (
-                        <div className="flex items-center">
-                            <Calendar className="mr-2 h-3.5 w-3.5" />
-                            <span>Due: {format(parseISO(task.dueDate), 'PPP')}</span>
-                        </div>
-                    )}
-                    {task.subject && (
-                        <div className="flex items-center">
-                            <Book className="mr-2 h-3.5 w-3.5" />
-                            <span>{task.subject}</span>
-                        </div>
-                    )}
-                </CardContent>
-          )}
         </div>
       </div>
     </Card>
