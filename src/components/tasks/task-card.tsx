@@ -4,7 +4,6 @@
 import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Book, Edit, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -40,8 +39,9 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     }
   };
   
-  const handleCardClick = () => {
+  const handleCardClick = (e: React.MouseEvent) => {
     if(isSwiped) {
+      e.stopPropagation();
       setIsSwiped(false);
     }
   }
@@ -81,13 +81,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
           <CardHeader className="p-4 flex-grow">
             <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3 flex-1">
-                    <Checkbox 
-                        id={`task-${task.id}`} 
-                        checked={task.completed} 
-                        onCheckedChange={() => onToggleComplete(task.id)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="mt-1"
-                    />
                     <div className="flex-1">
                         <CardTitle className={cn("text-base", task.completed && "line-through")}>{task.title}</CardTitle>
                         {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through")}>{task.description}</CardDescription>}
