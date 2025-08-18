@@ -35,7 +35,7 @@ export function TeacherCard({ teacher, onEdit, onDelete }: TeacherCardProps) {
   }
 
   return (
-    <Card className="flex flex-col h-full transition-all duration-200">
+    <Card className="flex flex-col h-full transition-all duration-200" onClick={handleEditClick}>
       <CardHeader className="flex flex-row items-center gap-4">
         <Avatar className="w-12 h-12">
             <AvatarImage src={teacher.avatarUrl || `https://api.dicebear.com/8.x/initials/svg?seed=${teacher.name}`} alt={teacher.name} className="object-cover" />

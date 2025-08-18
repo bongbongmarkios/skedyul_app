@@ -8,11 +8,11 @@ import { TeacherCard } from './teacher-card';
 
 interface TeacherViewProps {
     teachers: TeacherItem[];
-    setEditingTeacher: (teacher: TeacherItem | null) => void;
-    setIsDialogOpen: (isOpen: boolean) => void;
+    onEditTeacher: (teacher: TeacherItem) => void;
+    onDeleteTeacher: (id: string) => void;
 }
 
-export function TeacherView({ teachers, setEditingTeacher, setIsDialogOpen }: TeacherViewProps) {
+export function TeacherView({ teachers, onEditTeacher, onDeleteTeacher }: TeacherViewProps) {
     const [,setTeachers] = useLocalStorage<TeacherItem[]>('teachers', []);
 
     if (teachers.length === 0) {
@@ -23,15 +23,6 @@ export function TeacherView({ teachers, setEditingTeacher, setIsDialogOpen }: Te
             </div>
         );
     }
-
-    const handleEdit = (teacher: TeacherItem) => {
-        setEditingTeacher(teacher);
-        setIsDialogOpen(true);
-    };
-
-    const handleDelete = (id: string) => {
-        setTeachers(currentTeachers => currentTeachers.filter(teacher => teacher.id !== id));
-    };
     
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -39,8 +30,8 @@ export function TeacherView({ teachers, setEditingTeacher, setIsDialogOpen }: Te
            <TeacherCard 
             key={teacher.id} 
             teacher={teacher} 
-            onEdit={handleEdit}
-            onDelete={handleDelete}
+            onEdit={onEditTeacher}
+            onDelete={onDeleteTeacher}
             />
        ))}
     </div>
