@@ -7,9 +7,10 @@ import { TaskCard } from './task-card';
 
 interface TaskViewProps {
     tasks: TaskItem[];
+    onEditTask: (task: TaskItem) => void;
 }
 
-export function TaskView({ tasks }: TaskViewProps) {
+export function TaskView({ tasks, onEditTask }: TaskViewProps) {
     const [,setTasks] = useLocalStorage<TaskItem[]>('tasks', []);
 
     if (tasks.length === 0) {
@@ -28,6 +29,10 @@ export function TaskView({ tasks }: TaskViewProps) {
             )
         );
     };
+
+    const handleDeleteTask = (id: string) => {
+        setTasks(currentTasks => currentTasks.filter(task => task.id !== id));
+    };
     
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -36,6 +41,8 @@ export function TaskView({ tasks }: TaskViewProps) {
             key={task.id} 
             task={task} 
             onToggleComplete={handleToggleComplete}
+            onEdit={onEditTask}
+            onDelete={handleDeleteTask}
             />
        ))}
     </div>

@@ -15,6 +15,7 @@ import { TaskView } from '@/components/tasks/task-view';
 import { TaskItem } from '@/lib/types';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { useToast } from '@/hooks/use-toast';
+import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
 
 const quickTaskSchema = z.object({
   title: z.string().min(1, { message: 'Title is required.' }),
@@ -28,6 +29,9 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
   const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
 
+  const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -39,7 +43,7 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
     },
   });
 
-  const onSubmit = (data: QuickTaskFormValues) => {
+  const onQuickSubmit = (data: QuickTaskFormValues) => {
     const newTask: TaskItem = {
       id: uuidv4(),
       title: data.title,
@@ -51,6 +55,11 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
     form.reset();
     setIsPopoverOpen(false);
   };
+
+  const handleEditTask = (task: TaskItem) => {
+    setEditingTask(task);
+    setIsTaskDialogOpen(true);
+  };
   
   return (
     <div className="flex flex-col h-full">
@@ -60,7 +69,7 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
       </header>
       <main className="flex-1 p-4 overflow-auto">
         {isClient ? (
-            <TaskView tasks={tasks} />
+            <TaskView tasks={tasks} onEditTask={handleEditTask} />
         ) : (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-8">
                 <p className="text-lg font-semibold">Loading tasks...</p>
@@ -80,7 +89,7 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
         </PopoverTrigger>
         <PopoverContent className="w-80 p-4">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={form.handleSubmit(onQuickSubmit)} className="space-y-4">
               <h4 className="font-medium leading-none">Add a new task</h4>
               <FormField
                 control={form.control}
@@ -99,6 +108,15 @@ export default function TasksPage({ params, searchParams }: { params: any, searc
           </Form>
         </PopoverContent>
       </Popover>
+
+      <AddTaskDialog
+        isOpen={isTaskDialogOpen}
+        setIsOpen={setIsTaskDialogOpen}
+        tasks={tasks}
+        setTasks={setTasks}
+        editingTask={editingTask}
+        setEditingTask={setEditingTask}
+      />
     </div>
   );
 }

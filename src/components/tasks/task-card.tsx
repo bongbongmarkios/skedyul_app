@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,8 @@ import { format, parseISO } from 'date-fns';
 interface TaskCardProps {
     task: TaskItem;
     onToggleComplete: (id: string) => void;
+    onEdit: (task: TaskItem) => void;
+    onDelete: (id: string) => void;
 }
 
 const priorityColors = {
@@ -21,13 +24,51 @@ const priorityColors = {
     'High': 'bg-red-500',
 };
 
-export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
+export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
+  const [showActions, setShowActions] = useState(false);
+  const pressTimer = useRef<NodeJS.Timeout>();
+
+  const handlePressStart = () => {
+    pressTimer.current = setTimeout(() => {
+        setShowActions(true);
+    }, 500); // 500ms for a long press
+  };
+
+  const handlePressEnd = () => {
+    clearTimeout(pressTimer.current);
+  };
+  
+  const handleCardClick = () => {
+      if (showActions) {
+          setShowActions(false);
+      }
+  }
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onEdit(task);
+    setShowActions(false);
+  }
+
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onDelete(task.id);
+    setShowActions(false);
+  }
 
   return (
-    <Card className={cn(
-        "flex flex-col h-full transition-all duration-200", 
-        task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-card'
-    )}>
+    <Card 
+        className={cn(
+            "flex flex-col h-full transition-all duration-200 relative overflow-hidden", 
+            task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-card'
+        )}
+        onClick={handleCardClick}
+        onTouchStart={handlePressStart}
+        onTouchEnd={handlePressEnd}
+        onMouseDown={handlePressStart}
+        onMouseUp={handlePressEnd}
+        onMouseLeave={handlePressEnd}
+    >
       <CardHeader>
         <div className="flex items-start justify-between">
             <CardTitle className={cn("text-lg", task.completed && "line-through")}>{task.title}</CardTitle>
@@ -56,7 +97,9 @@ export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
       </CardContent>
       <CardFooter className="flex justify-between items-center">
          <div className="flex items-center space-x-2">
-            <Checkbox id={`task-${task.id}`} checked={task.completed} onCheckedChange={() => onToggleComplete(task.id)} />
+            <Checkbox id={`task-${task.id}`} checked={task.completed} onCheckedChange={(e) => {
+                onToggleComplete(task.id)
+            }} />
             <label
                 htmlFor={`task-${task.id}`}
                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
@@ -65,6 +108,19 @@ export function TaskCard({ task, onToggleComplete }: TaskCardProps) {
             </label>
         </div>
       </CardFooter>
+      
+       {/* Action Buttons Overlay */}
+       <div className={cn(
+            "absolute inset-0 bg-background/70 backdrop-blur-sm z-10 flex items-center justify-center gap-4 transition-opacity",
+            showActions ? "opacity-100" : "opacity-0 pointer-events-none"
+       )}>
+            <Button variant="outline" size="lg" onClick={handleEditClick}>
+                <Edit className="mr-2" /> Edit
+            </Button>
+             <Button variant="destructive" size="lg" onClick={handleDeleteClick}>
+                <Trash2 className="mr-2" /> Delete
+            </Button>
+       </div>
     </Card>
   );
 }
