@@ -4,7 +4,7 @@
 import { ScheduleItem } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Clock, Edit, StickyNote, Trash2 } from 'lucide-react';
+import { Clock, Edit, StickyNote, Trash2, Check } from 'lucide-react';
 import { parse, format, differenceInSeconds, isPast, isFuture } from 'date-fns';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -15,9 +15,10 @@ interface CalendarEventCardProps {
   onEdit: (event: ScheduleItem) => void;
   onDelete: (id: string) => void;
   onClick: () => void;
+  onToggleComplete: (id: string) => void;
 }
 
-export function CalendarEventCard({ event, onEdit, onDelete, onClick }: CalendarEventCardProps) {
+export function CalendarEventCard({ event, onEdit, onDelete, onClick, onToggleComplete }: CalendarEventCardProps) {
   const [progress, setProgress] = useState(0);
   const [isClient, setIsClient] = useState(false);
   const [progressColor, setProgressColor] = useState('hsl(var(--primary))');
@@ -47,7 +48,13 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
   }, [event.date, event.startTime, event.endTime, isClient]);
 
   useEffect(() => {
-    if (!startTime || !endTime) return;
+    if (!startTime || !endTime || event.completed) {
+      if(event.completed) {
+        setProgress(100);
+        setProgressColor('hsl(var(--primary))');
+      }
+      return;
+    };
 
     const timer = setInterval(() => {
       const now = new Date();
@@ -71,7 +78,7 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [startTime, endTime, event.color]);
+  }, [startTime, endTime, event.color, event.completed]);
 
 
   const formatTime12h = (time: string) => {
@@ -132,15 +139,18 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
     e.stopPropagation();
     onDelete(event.id);
   }
-
-  const handleEdit = (e: React.MouseEvent) => {
+  
+  const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onEdit(event);
+    onToggleComplete(event.id);
   }
 
   return (
     <Card 
-      className="flex overflow-hidden transition-all hover:shadow-md relative bg-card"
+      className={cn(
+        "flex overflow-hidden transition-all hover:shadow-md relative",
+        event.completed ? "bg-muted/50" : "bg-card"
+      )}
       onTouchStart={handlePressStart}
       onTouchMove={handlePressMove}
       onTouchEnd={handlePressEnd}
@@ -151,28 +161,43 @@ export function CalendarEventCard({ event, onEdit, onDelete, onClick }: Calendar
         className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
         style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(-100% - 1px))` }}
       >
+        <Button variant="default" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600" onClick={handleToggle}>
+            <Check className="w-5 h-5"/>
+        </Button>
         <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
             <Trash2 className="w-5 h-5"/>
         </Button>
       </div>
-       <div className={cn("flex w-full h-full transition-transform duration-300", isSwiped && 'translate-x-[64px]')}>
+       <div className={cn("flex w-full h-full transition-transform duration-300", isSwiped && 'translate-x-[128px]')}>
           <div 
-            className="absolute top-0 left-0 h-full transition-colors duration-500"
+            className={cn(
+              "absolute top-0 left-0 h-full transition-colors duration-500",
+              event.completed && "opacity-50"
+            )}
             style={{ width: `${safeProgress}%`, backgroundColor: progressColor }}
           />
-          <div className="absolute w-2 shrink-0 h-full" style={{ backgroundColor: event.color }} />
+          <div className={cn("absolute w-2 shrink-0 h-full", event.completed && "opacity-50")} style={{ backgroundColor: event.color }} />
           <div className="p-3 pl-4 flex-grow min-w-0 relative z-10">
               <div className="flex justify-between items-start gap-2">
                   <div>
-                      <h3 className="font-semibold break-words text-card-foreground">{event.subject}</h3>
-                      <p className="text-xs text-card-foreground/80 flex items-center gap-1.5 mt-1">
+                      <h3 className={cn(
+                        "font-semibold break-words", 
+                        event.completed ? "text-muted-foreground line-through" : "text-card-foreground"
+                      )}>{event.subject}</h3>
+                      <p className={cn(
+                        "text-xs flex items-center gap-1.5 mt-1",
+                         event.completed ? "text-muted-foreground/80" : "text-card-foreground/80"
+                      )}>
                           <Clock className="w-3 h-3" />
                           <span>{formatTime12h(event.startTime)} - {formatTime12h(event.endTime)}</span>
                       </p>
                   </div>
               </div>
               {event.notes && (
-                  <div className="text-xs text-card-foreground/80 flex items-start gap-1.5 mt-2 pt-2 border-t border-card-foreground/20">
+                  <div className={cn(
+                    "text-xs flex items-start gap-1.5 mt-2 pt-2 border-t",
+                    event.completed ? "text-muted-foreground/80 border-muted-foreground/20" : "text-card-foreground/80 border-card-foreground/20"
+                  )}>
                       <StickyNote className="w-3 h-3 mt-0.5 shrink-0"/>
                       <p className="break-words">{event.notes}</p>
                   </div>

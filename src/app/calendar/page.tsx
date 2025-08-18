@@ -81,6 +81,14 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
         )
     );
   };
+
+  const handleToggleEventComplete = (id: string) => {
+    setSchedule(currentSchedule => 
+        currentSchedule.map(item => 
+            item.id === id ? { ...item, completed: !item.completed } : item
+        )
+    );
+  };
   
   const handleEditTask = (task: TaskItem) => {
     setEditingTask(task);
@@ -177,6 +185,7 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                                       onDelete={(id) => handleDeleteRequest('schedule', id)} 
                                       onEdit={handleEditScheduleItem}
                                       onClick={() => handleCardClick(item)}
+                                      onToggleComplete={handleToggleEventComplete}
                                     />
                                 )
                             )

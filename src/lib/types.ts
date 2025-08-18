@@ -13,6 +13,7 @@ export interface ScheduleItem {
   semester: 'First' | 'Second';
   notes?: string;
   color: string;
+  completed?: boolean;
 }
 
 export const daysOfWeek: ScheduleItem['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
