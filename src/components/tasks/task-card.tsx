@@ -27,7 +27,27 @@ const priorityColors = {
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const [isAlertOpen, setIsAlertOpen] = useState(false);
+  const [showActions, setShowActions] = useState(false);
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
 
+  const handleMouseDown = () => {
+    longPressTimer.current = setTimeout(() => {
+        setShowActions(true);
+    }, 500); // 500ms for long press
+  };
+
+  const handleMouseUp = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+    }
+  };
+
+  const handleCardClick = () => {
+      if (showActions) {
+          setShowActions(false);
+      }
+  }
+  
   const handleEditClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onEdit(task);
@@ -47,9 +67,14 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     <>
     <Card 
         className={cn(
-            "flex flex-col h-full transition-all duration-200 relative overflow-hidden", 
+            "flex flex-col h-full transition-all duration-200 relative overflow-hidden cursor-pointer", 
             task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-card'
         )}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        onTouchStart={handleMouseDown}
+        onTouchEnd={handleMouseUp}
+        onClick={handleCardClick}
     >
       <CardHeader className="p-4 flex-grow">
         <div className="flex items-start justify-between gap-4">
@@ -91,7 +116,9 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
       )}
       </CardHeader>
       
-      <CardFooter className="p-2 pt-0 flex justify-end">
+      <CardFooter className={cn("p-2 pt-0 flex justify-end transition-all duration-300",
+        showActions ? "opacity-100" : "opacity-0 h-0 p-0"
+      )}>
         <div className="flex gap-1">
             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleEditClick}>
                 <Edit className="h-4 w-4" />
