@@ -37,6 +37,7 @@ const isColorLight = (hexColor?: string): boolean => {
 
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
+  const [isSwiped, setIsSwiped] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
   const textColorIsDark = isColorLight(task.color);
@@ -52,25 +53,40 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
 
   const handlePressEnd = () => {
     if (touchStartX.current && touchEndX.current) {
-      const diff = touchEndX.current - touchStartX.current;
-      if (diff < -50) { // Swiped left
-        onToggleComplete(task.id);
-      }
+        const diff = touchEndX.current - touchStartX.current;
+        if (diff < -50) { // Swiped left
+            onToggleComplete(task.id);
+            setIsSwiped(false); // Ensure actions are hidden
+        } else if (diff > 50) { // Swiped right
+            setIsSwiped(true);
+        } else {
+            // This is a tap, not a swipe.
+            if (!isSwiped) {
+                onEdit(task);
+            } else {
+                setIsSwiped(false);
+            }
+        }
     }
     touchStartX.current = null;
     touchEndX.current = null;
   };
   
   const handleCardClick = (e: React.MouseEvent) => {
-    onEdit(task);
-  }
-  
-  const handleToggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    onToggleComplete(task.id);
+    // This handles clicks on desktop
+    if ((e.target as HTMLElement).closest('[data-action-area]')) {
+        return;
+    }
+     if(isSwiped) {
+      e.stopPropagation();
+      e.preventDefault();
+      setIsSwiped(false);
+    } else {
+        onEdit(task);
+    }
   }
 
-  const handleDelete = (e: React.MouseEvent) => {
+  const handleDelete = (e: React.MouseEvent | React.TouchEvent) => {
     e.stopPropagation();
     onDelete(task.id);
   }
@@ -80,19 +96,30 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         className={cn(
             "h-full transition-all duration-200 relative overflow-hidden",
             !task.completed && (textColorIsDark ? "text-slate-800" : "text-white"),
-            task.completed && 'bg-muted/50 '
         )}
-        style={{ backgroundColor: task.completed ? undefined : task.color }}
+        style={{ backgroundColor: task.completed ? undefined : 'hsl(var(--card))' }}
         onTouchStart={handlePressStart}
         onTouchMove={handlePressMove}
         onTouchEnd={handlePressEnd}
         onClick={handleCardClick}
     >
+      <div 
+        data-action-area
+        className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
+        style={{ transform: isSwiped ? 'translateX(0%)' : 'translateX(-100%)' }}
+      >
+        <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
+            <Trash2 className="w-5 h-5"/>
+        </Button>
+      </div>
+
       <div
         className={cn(
             "w-full h-full bg-card transition-transform duration-300 relative z-10",
             task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-transparent',
+            isSwiped && 'translate-x-[64px]'
         )}
+        style={{ backgroundColor: task.completed ? undefined : task.color }}
       >
         <div className="flex flex-col h-full">
           <CardHeader className="p-4 flex-grow">
@@ -134,4 +161,3 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     </Card>
   );
 }
-
