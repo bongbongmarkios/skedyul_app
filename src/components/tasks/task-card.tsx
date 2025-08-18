@@ -67,7 +67,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     <>
     <Card 
         className={cn(
-            "flex flex-col h-full transition-all duration-200 relative overflow-hidden cursor-pointer", 
+            "flex flex-col h-full transition-all duration-200 relative overflow-hidden", 
             task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-card'
         )}
         onMouseDown={handleMouseDown}
@@ -98,8 +98,10 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                 {task.priority}
             </Badge>
         </div>
-        {(task.dueDate || task.subject) && (
-            <div className="space-y-2 text-xs mt-3 ml-7 text-muted-foreground">
+      </CardHeader>
+      
+      {(task.dueDate || task.subject) && (
+            <CardContent className="px-4 pt-0 pb-4 space-y-2 text-xs text-muted-foreground">
                 {task.dueDate && (
                     <div className="flex items-center">
                         <Calendar className="mr-2 h-3.5 w-3.5" />
@@ -112,24 +114,26 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                         <span>{task.subject}</span>
                     </div>
                 )}
-            </div>
+            </CardContent>
       )}
-      </CardHeader>
-      
-      <CardFooter className={cn("p-2 pt-0 flex justify-end transition-all duration-300",
-        showActions ? "opacity-100" : "opacity-0 h-0 p-0"
+
+      {/* Action Buttons Overlay */}
+       <div className={cn("absolute inset-0 bg-card/70 backdrop-blur-sm flex items-center justify-center gap-4 transition-opacity duration-300",
+        showActions ? "opacity-100" : "opacity-0 pointer-events-none"
       )}>
-        <div className="flex gap-1">
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleEditClick}>
-                <Edit className="h-4 w-4" />
-                <span className="sr-only">Edit Task</span>
-            </Button>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={handleDeleteClick}>
-                <Trash2 className="h-4 w-4" />
-                <span className="sr-only">Delete Task</span>
-            </Button>
+            <div className="flex flex-col items-center gap-2">
+                <Button variant="outline" size="icon" className="h-12 w-12 rounded-full" onClick={handleEditClick}>
+                    <Edit className="h-5 w-5" />
+                </Button>
+                <span className="text-xs font-medium text-foreground">Edit Task</span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+                <Button variant="destructive" size="icon" className="h-12 w-12 rounded-full" onClick={handleDeleteClick}>
+                    <Trash2 className="h-5 w-5" />
+                </Button>
+                 <span className="text-xs font-medium text-destructive">Delete Task</span>
+            </div>
         </div>
-      </CardFooter>
        
     </Card>
     <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
