@@ -94,9 +94,6 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         className="absolute top-0 right-0 h-full flex items-center justify-center transition-transform duration-300"
         style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(100% + 1px))` }}
       >
-        <Button variant="ghost" size="icon" className="w-16 h-full rounded-none hover:bg-white/20" onClick={handleBack}>
-            <ChevronRight className="w-5 h-5"/>
-        </Button>
         <Button variant="default" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600" onClick={handleEdit}>
             <Edit className="w-5 h-5"/>
         </Button>
@@ -109,7 +106,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
         className={cn(
             "w-full h-full bg-card transition-transform duration-300 relative z-10",
             task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-transparent',
-            isSwiped && '-translate-x-[192px]' // 64px * 3 buttons
+            isSwiped && '-translate-x-[128px]' // 64px * 2 buttons
         )}
         onTouchStart={handlePressStart}
         onTouchEnd={handlePressEnd}
