@@ -47,6 +47,27 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
     setIsClient(true);
   }, []);
 
+  const eventDays = React.useMemo(() => {
+    if (!isClient) return [];
+    
+    const datesWithEventsOrTasks = new Set<string>();
+    
+    schedule.forEach(item => {
+        if (item.date) {
+            datesWithEventsOrTasks.add(item.date);
+        }
+    });
+
+    tasks.forEach(task => {
+        if (task.dueDate) {
+            datesWithEventsOrTasks.add(task.dueDate);
+        }
+    });
+
+    return Array.from(datesWithEventsOrTasks).map(dateStr => parseISO(dateStr));
+  }, [schedule, tasks, isClient]);
+
+
   React.useEffect(() => {
     if (!date || !isClient) {
       setSelectedDayItems([]);
@@ -63,8 +84,9 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
     });
     
     const combinedItems = [...tasksForDay, ...eventsForDay].sort((a, b) => {
-        const timeA = 'startTime' in a && a.startTime ? a.startTime : '00:00';
-        const timeB = 'startTime' in b && b.startTime ? b.startTime : '00:00';
+        const timeA = 'startTime' in a && a.startTime ? a.startTime : ('completed' in a ? '23:59' : '00:00');
+        const timeB = 'startTime' in b && b.startTime ? b.startTime : ('completed' in b ? '23:59' : '00:00');
+        
         if (timeA && timeB) {
             return timeA.localeCompare(timeB);
         }
@@ -155,6 +177,8 @@ export default function CalendarPage({ params, searchParams }: { params: any, se
                     selected={date}
                     onSelect={setDate}
                     className="w-full"
+                    modifiers={{ events: eventDays }}
+                    modifiersClassNames={{ events: 'has-event' }}
                 />
             </div>
             <div className="flex flex-col h-full p-4">

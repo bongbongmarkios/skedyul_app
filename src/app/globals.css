@@ -81,4 +81,14 @@
   body {
     @apply bg-background text-foreground;
   }
+  .has-event::after {
+    content: '';
+    @apply absolute bottom-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary;
+  }
+  .dark .has-event::after {
+     @apply bg-primary;
+  }
+  .rdp-day_selected.has-event::after {
+    @apply bg-primary-foreground;
+  }
 }
