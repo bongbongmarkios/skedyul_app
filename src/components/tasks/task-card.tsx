@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { TaskItem } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Book, Edit, Trash2, Circle, ChevronRight } from 'lucide-react';
+import { Calendar, Book, Edit, Trash2, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { Button } from '../ui/button';
@@ -29,10 +29,23 @@ const FilledCircle = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
+const isColorLight = (hexColor?: string): boolean => {
+    if (!hexColor) return false;
+    const color = hexColor.startsWith('#') ? hexColor.substring(1) : hexColor;
+    if (color.length < 6) return false;
+    const r = parseInt(color.substring(0, 2), 16);
+    const g = parseInt(color.substring(2, 4), 16);
+    const b = parseInt(color.substring(4, 6), 16);
+    // Using the WCAG luminance formula
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
+    return luminance > 186; // Threshold for light color
+};
+
 
 export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardProps) {
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const [isSwiped, setIsSwiped] = useState(false);
+  const textColorIsDark = isColorLight(task.color);
 
   const handlePressStart = (e: React.TouchEvent | React.MouseEvent) => {
     // Prevent starting a swipe if the click is on the checkbox or an action button
@@ -84,7 +97,8 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
   return (
     <Card 
         className={cn(
-            "h-full transition-all duration-200 relative overflow-hidden text-white", 
+            "h-full transition-all duration-200 relative overflow-hidden",
+            !task.completed && (textColorIsDark ? "text-slate-800" : "text-white"),
             task.completed && 'bg-muted/50 '
         )}
         style={{ backgroundColor: task.completed ? undefined : task.color }}
@@ -122,17 +136,17 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
                         {task.completed ? (
                             <FilledCircle className="w-5 h-5 text-primary" />
                         ) : (
-                            <Circle className="w-5 h-5 text-white/70" />
+                            <Circle className={cn("w-5 h-5", textColorIsDark ? "text-black/70" : "text-white/70")} />
                         )}
                     </div>
                     <div className="flex-1">
                         <CardTitle className={cn("text-base", task.completed && "line-through")}>{task.title}</CardTitle>
-                        {task.description && <CardDescription className={cn("mt-1 text-xs text-white/80", task.completed && "line-through")}>{task.description}</CardDescription>}
+                        {task.description && <CardDescription className={cn("mt-1 text-xs", task.completed && "line-through", textColorIsDark ? "text-black/80" : "text-white/80" )}>{task.description}</CardDescription>}
                     </div>
                 </div>
                 <Badge variant={task.completed ? 'outline' : 'secondary'} className={cn(
                     "shrink-0",
-                    !task.completed && 'bg-white/20 border-transparent text-white'
+                    !task.completed && (textColorIsDark ? 'bg-black/10 border-transparent text-black/70' : 'bg-white/20 border-transparent text-white')
                 )}>
                     {task.priority}
                 </Badge>
@@ -140,7 +154,7 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
           </CardHeader>
           
           {(task.dueDate || task.subject) && (
-                <CardContent className="px-4 pt-0 pb-4 space-y-2 text-xs text-white/80">
+                <CardContent className={cn("px-4 pt-0 pb-4 space-y-2 text-xs", textColorIsDark ? "text-black/80" : "text-white/80")}>
                     {task.dueDate && (
                         <div className="flex items-center">
                             <Calendar className="mr-2 h-3.5 w-3.5" />
@@ -160,3 +174,4 @@ export function TaskCard({ task, onToggleComplete, onEdit, onDelete }: TaskCardP
     </Card>
   );
 }
+
