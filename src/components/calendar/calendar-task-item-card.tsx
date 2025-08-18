@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { Book, Edit, Trash2, Circle } from 'lucide-react';
+import { Book, Edit, Trash2, Circle, Check } from 'lucide-react';
 import { Button } from '../ui/button';
 
 interface CalendarTaskItemCardProps {
@@ -80,6 +80,11 @@ export function CalendarTaskItemCard({ task, onToggleComplete, onEdit, onDelete,
     onDelete(task.id);
   }
 
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onToggleComplete(task.id);
+  }
+
   const handleEdit = (e: React.MouseEvent) => {
     e.stopPropagation();
     onEdit(task);
@@ -98,6 +103,9 @@ export function CalendarTaskItemCard({ task, onToggleComplete, onEdit, onDelete,
         className="absolute top-0 left-0 h-full flex items-center justify-center transition-transform duration-300"
         style={{ transform: isSwiped ? 'translateX(0)' : `translateX(calc(-100% - 1px))` }}
       >
+        <Button variant="default" size="icon" className="w-16 h-full rounded-none bg-blue-500 hover:bg-blue-600" onClick={handleToggle}>
+            <Check className="w-5 h-5"/>
+        </Button>
         <Button variant="destructive" size="icon" className="w-16 h-full rounded-none" onClick={handleDelete}>
             <Trash2 className="w-5 h-5"/>
         </Button>
@@ -105,7 +113,7 @@ export function CalendarTaskItemCard({ task, onToggleComplete, onEdit, onDelete,
       <div className={cn(
         "flex items-center p-3 transition-transform duration-300 w-full h-full", 
         task.completed ? 'bg-muted/50 text-muted-foreground' : 'bg-card',
-        isSwiped && 'translate-x-[64px]'
+        isSwiped && 'translate-x-[128px]'
        )}>
           <div data-checkbox-area className="flex items-center space-x-3 flex-shrink-0 pr-2" onClick={(e) => { e.stopPropagation(); onToggleComplete(task.id); }}>
               {task.completed ? (
