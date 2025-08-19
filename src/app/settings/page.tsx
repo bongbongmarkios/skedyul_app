@@ -10,7 +10,7 @@ import useLocalStorage from "@/hooks/use-local-storage";
 import type { ScheduleItem, TaskItem, TeacherItem, UserProfile } from "@/lib/types";
 import { runImportScheduleFromText } from "@/lib/actions";
 import { v4 as uuidv4 } from "uuid";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Trash2, Wand2 } from "lucide-react";
