@@ -35,13 +35,13 @@ export function DashboardView() {
     const currentDayName = daysOfWeek[(currentDayIndex + 6) % 7]; // Adjust to match our daysOfWeek array (Monday starts)
 
     const today = schedule
-      .filter(item => item.day === currentDayName)
+      .filter(item => !item.date && item.day === currentDayName)
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
     const tomorrowDayIndex = (currentDayIndex + 1) % 7;
     const tomorrowDayName = daysOfWeek[(tomorrowDayIndex + 6) % 7];
     const tomorrow = schedule
-      .filter(item => item.day === tomorrowDayName)
+      .filter(item => !item.date && item.day === tomorrowDayName)
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
     const upcomingDays: ScheduleItem['day'][] = [];
@@ -51,7 +51,7 @@ export function DashboardView() {
     }
     
     const upcoming = schedule
-        .filter(item => upcomingDays.includes(item.day))
+        .filter(item => !item.date && upcomingDays.includes(item.day))
         .sort((a, b) => {
             const dayComparison = daysOfWeek.indexOf(a.day) - daysOfWeek.indexOf(b.day);
             if (dayComparison !== 0) return dayComparison;

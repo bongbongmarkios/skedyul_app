@@ -25,10 +25,7 @@ export function TimetableView() {
   const [editingItem, setEditingItem] = useState<ScheduleItem | null>(null);
   const [isClient, setIsClient] = useState(false);
   
-  const [selectedDay, setSelectedDay] = useLocalStorage<ScheduleItem['day']>(
-    'selectedDay',
-    getToday()
-  );
+  const [selectedDay, setSelectedDay] = useState<ScheduleItem['day']>(getToday());
 
   useEffect(() => {
     setIsClient(true);
@@ -50,7 +47,7 @@ export function TimetableView() {
 
   const filteredSchedule = useMemo(() => {
     return schedule
-      .filter(item => item.day === selectedDay)
+      .filter(item => !item.date && item.day === selectedDay)
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [schedule, selectedDay]);
 
