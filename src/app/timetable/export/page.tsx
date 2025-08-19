@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import { format } from 'date-fns';
+import { useSearchParams } from 'next/navigation';
 
 const timeSlots = [
   '07:00 AM', '07:30 AM', '08:00 AM', '08:30 AM', '09:00 AM', '09:30 AM',
@@ -35,10 +36,14 @@ export default function ExportPage() {
     location: 'San Francisco, CA',
   });
   const [isClient, setIsClient] = useState(false);
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     setIsClient(true);
-  }, []);
+    if (searchParams.get('download') === 'true') {
+        setTimeout(() => window.print(), 500); // Timeout to allow content to render
+    }
+  }, [searchParams]);
 
   const uniqueSubjects = useMemo(() => {
     if (!isClient) return [];

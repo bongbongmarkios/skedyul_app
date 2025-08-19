@@ -38,7 +38,7 @@ export default function TimetablePage({ params, searchParams }: { params: any, s
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                        <Link href="/timetable/export">
+                        <Link href="/timetable/export?download=true">
                             <Download className="mr-2 h-4 w-4" />
                             <span>Download as PDF</span>
                         </Link>
