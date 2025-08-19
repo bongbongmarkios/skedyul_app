@@ -15,7 +15,8 @@ const timeSlots = [
   '07:00 AM', '07:30 AM', '08:00 AM', '08:30 AM', '09:00 AM', '09:30 AM',
   '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '12:30 PM',
   '01:00 PM', '01:30 PM', '02:00 PM', '02:30 PM', '03:00 PM', '03:30 PM',
-  '04:00 PM', '04:30 PM',
+  '04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM', '06:00 PM', '06:30 PM',
+  '07:00 PM', '07:30 PM', '08:00 PM', '08:30 PM', '09:00 PM'
 ];
 
 const parseTime = (time: string) => {
@@ -63,14 +64,14 @@ export default function ExportPage() {
     const endMinutes = parseTime(item.endTime);
     
     // Each 30-min slot is one grid row. Time starts at 7:00 AM.
-    const startRow = Math.floor((startMinutes - (7 * 60)) / 30) * 2 + 1; // 2 rows per hour
-    const durationRows = Math.ceil((endMinutes - startMinutes) / 30) * 2;
+    const startRow = Math.floor((startMinutes - (7 * 60)) / 30) + 2; 
+    const durationRows = Math.ceil((endMinutes - startMinutes) / 30);
     
     const dayIndex = daysOfWeek.indexOf(item.day);
     if (dayIndex === -1) return {};
 
     return {
-        gridColumn: dayIndex + 2, // +2 because first column is for time
+        gridColumnStart: dayIndex + 2,
         gridRowStart: startRow,
         gridRowEnd: startRow + durationRows,
     };
@@ -144,40 +145,45 @@ export default function ExportPage() {
           </tbody>
         </table>
 
-        <div className="border-2 border-black">
-          <div className="grid grid-cols-8 text-center font-bold border-b-2 border-black">
-            <div className="p-1 border-r border-black">TIME</div>
-            {daysOfWeek.map(day => <div key={day} className="p-1 border-r border-black last:border-r-0">{day.toUpperCase()}</div>)}
-          </div>
-          <div className="grid grid-cols-8 grid-rows-[repeat(42,minmax(0,1fr))] text-xs">
-            {timeSlots.map((time, index) => (
-              <div key={time} style={{ gridRow: index * 2 + 1 }} className="row-span-2 col-start-1 text-center border-r border-black p-1">
-                <div>{time.split(' ')[0]}</div>
-                <div className="font-bold">{time.split(' ')[0]}</div>
-                <div>{time.split(' ')[1]}</div>
-              </div>
-            ))}
-            {Array.from({length: 42 * 7}).map((_, i) => {
-                const row = Math.floor(i / 7) + 1;
-                const col = (i % 7) + 2;
-                return <div key={i} style={{gridRow: row, gridColumn: col}} className="border-r border-b border-black/50 last:border-r-0"></div>
-            })}
-             {schedule.filter(item => !item.date).map(item => {
-                 const pos = getGridPosition(item);
-                 if (!pos.gridColumn) return null;
-                 return (
-                    <div 
-                        key={item.id} 
-                        className="p-1 text-center text-white rounded-md flex flex-col justify-center items-center" 
-                        style={{ ...pos, backgroundColor: item.color }}
-                    >
-                        <p className="font-bold">{item.subject}</p>
-                        <p>{item.details}</p>
-                        <p>{item.room}</p>
-                    </div>
-                 )
-             })}
-          </div>
+        <div className="border-2 border-black relative">
+            <div 
+                className="grid grid-cols-[60px_repeat(7,1fr)] grid-rows-[30px_repeat(29,25px)] text-xs"
+            >
+                {/* Header */}
+                <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center">TIME</div>
+                {daysOfWeek.map(day => <div key={day} className="font-bold p-1 border-r border-b border-black last:border-r-0 flex items-center justify-center">{day.toUpperCase()}</div>)}
+
+                {/* Time Slots */}
+                {timeSlots.map((time, index) => (
+                  <div key={time} className="col-start-1 text-center border-r border-b border-black flex items-center justify-center">
+                    {time}
+                  </div>
+                ))}
+                
+                {/* Background Grid Cells */}
+                {Array.from({length: 29 * 7}).map((_, i) => {
+                    const row = Math.floor(i / 7) + 2;
+                    const col = (i % 7) + 2;
+                    return <div key={i} style={{gridRow: row, gridColumn: col}} className="border-r border-b border-black/20 last:border-r-0"></div>
+                })}
+
+                 {/* Schedule Items */}
+                 {schedule.filter(item => !item.date).map(item => {
+                     const pos = getGridPosition(item);
+                     if (!pos.gridColumnStart) return null;
+                     return (
+                        <div 
+                            key={item.id} 
+                            className="p-1 text-center text-white rounded-md flex flex-col justify-center items-center m-px" 
+                            style={{ ...pos, backgroundColor: item.color, fontSize: '10px', lineHeight: '1.2' }}
+                        >
+                            <p className="font-bold">{item.subject}</p>
+                            <p>{item.details}</p>
+                            <p>{item.room}</p>
+                        </div>
+                     )
+                 })}
+            </div>
         </div>
         <footer className="flex justify-between text-xs pt-2">
             <p>This is a system generated class schedule</p>
