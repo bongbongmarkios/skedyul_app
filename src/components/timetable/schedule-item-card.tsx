@@ -6,7 +6,7 @@ import type { ScheduleItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Edit, Trash2, Clock, StickyNote, User, MapPin, Info, BookOpen, ChevronDown, Hourglass, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { differenceInMinutes, parse, format, differenceInSeconds, isPast, isFuture, getDay, addDays } from 'date-fns';
+import { differenceInMinutes, parse, format, differenceInSeconds, isPast, isFuture, getDay, addDays, set } from 'date-fns';
 
 interface ScheduleItemCardProps {
   item: ScheduleItem;
@@ -129,32 +129,33 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
 
   useEffect(() => {
     const timer = setInterval(() => {
-      const now = new Date();
-      let eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const now = new Date();
+        let eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      if (item.date) {
-        // Event has a specific date, combine with current time to keep it on the correct day
-        const [year, month, day] = item.date.split('-').map(Number);
-        eventDate.setFullYear(year, month - 1, day);
-      } else {
-        // It's a recurring weekly event, find the next occurrence
-        const dayMap = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-        const itemDayIndex = dayMap.indexOf(item.day);
-        const currentDayIndex = (getDay(now) + 6) % 7; // Monday is 0
+        if (item.date) {
+            const [year, month, day] = item.date.split('-').map(Number);
+            eventDate.setFullYear(year, month - 1, day);
+        } else {
+            const dayMap = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            const itemDayIndex = dayMap.indexOf(item.day);
+            const currentDayIndex = (getDay(now) + 6) % 7; // Monday is 0
 
-        let dayDifference = itemDayIndex - currentDayIndex;
-        
-        const tempStartTime = parse(item.startTime, 'HH:mm', new Date());
-        // If the day is in the past this week, or it is today but the time has passed, find next week's occurence
-        if (dayDifference < 0 || (dayDifference === 0 && (now.getHours() * 60 + now.getMinutes()) > (tempStartTime.getHours() * 60 + tempStartTime.getMinutes()))) {
-           dayDifference += 7;
+            let dayDifference = itemDayIndex - currentDayIndex;
+
+            const tempEndTime = parse(item.endTime, 'HH:mm', new Date());
+            const nowTime = { hours: now.getHours(), minutes: now.getMinutes() };
+            const tempEndTimeComparable = tempEndTime.getHours() * 60 + tempEndTime.getMinutes();
+            const nowTimeComparable = nowTime.hours * 60 + nowTime.minutes;
+            
+            if (dayDifference < 0 || (dayDifference === 0 && nowTimeComparable > tempEndTimeComparable)) {
+                dayDifference += 7;
+            }
+
+            eventDate = addDays(eventDate, dayDifference);
         }
 
-        eventDate = addDays(eventDate, dayDifference);
-      }
-      
-      const startTime = parse(item.startTime, 'HH:mm', eventDate);
-      const endTime = parse(item.endTime, 'HH:mm', eventDate);
+        const startTime = parse(item.startTime, 'HH:mm', eventDate);
+        const endTime = parse(item.endTime, 'HH:mm', eventDate);
 
       if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
           clearInterval(timer);
