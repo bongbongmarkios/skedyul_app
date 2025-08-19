@@ -131,13 +131,9 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
 
 
   const showNotification = (title: string, body: string, type: 'start' | 'end') => {
-    if (notificationPermission === 'granted' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.ready.then((registration) => {
-        registration.showNotification(title, { body });
+    if (notificationPermission === 'granted') {
+        new Notification(title, { body });
         playSound(type);
-      }).catch(err => {
-        console.error('Service Worker not ready for notification:', err);
-      });
     }
   };
 
@@ -403,3 +399,4 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     </div>
   );
 }
+
