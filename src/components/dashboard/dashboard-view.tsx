@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { ScheduleItem, daysOfWeek } from '@/lib/types';
 import { ScheduleItemCard } from '@/components/timetable/schedule-item-card';
-import { getDay, parse, format, addDays, isToday, isTomorrow, isAfter } from 'date-fns';
+import { getDay, parse, format, addDays, isToday, isTomorrow, isAfter, isPast } from 'date-fns';
 import { Skeleton } from '../ui/skeleton';
 import { Separator } from '../ui/separator';
 
@@ -35,7 +35,13 @@ export function DashboardView() {
     const currentDayName = daysOfWeek[(currentDayIndex + 6) % 7]; // Adjust to match our daysOfWeek array (Monday starts)
 
     const today = schedule
-      .filter(item => !item.date && item.day === currentDayName)
+      .filter(item => {
+        if (item.date || item.day !== currentDayName) {
+            return false;
+        }
+        const endTime = parse(item.endTime, 'HH:mm', now);
+        return !isPast(endTime);
+      })
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
     const tomorrowDayIndex = (currentDayIndex + 1) % 7;
