@@ -7,7 +7,7 @@ import { ScheduleItem, daysOfWeek } from '@/lib/types';
 import { UserProfile } from '@/app/profile/page';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Printer } from 'lucide-react';
+import { Printer, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { useSearchParams } from 'next/navigation';
 
@@ -93,9 +93,14 @@ export default function ExportPage() {
               <p className="text-xs">*Website: antiquespride.edu.ph *Email Address: ua@antiquespride.edu.ph</p>
             </div>
           </div>
-          <Button onClick={() => window.print()} className="print:hidden">
-            <Printer className="mr-2 h-4 w-4" /> Print Schedule
-          </Button>
+          <div className="flex gap-2 print:hidden">
+            <Button onClick={() => window.print()}>
+              <Printer className="mr-2 h-4 w-4" /> Print Schedule
+            </Button>
+            <Button variant="outline" onClick={() => window.print()}>
+                <Download className="mr-2 h-4 w-4" /> Download PDF
+            </Button>
+          </div>
         </header>
 
         <div className="text-center my-4">
