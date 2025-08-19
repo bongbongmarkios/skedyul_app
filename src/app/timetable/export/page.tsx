@@ -96,11 +96,11 @@ export default function ExportPage() {
         <div className="text-center my-4">
           <h2 className="font-bold text-lg">STUDENT CLASS SCHEDULE</h2>
           <p className="text-sm">School Year 2025-2026, First Semester</p>
-          <p className="font-bold">{profile.program.toUpperCase()}</p>
+          <p className="font-bold">{profile.program ? profile.program.toUpperCase() : ''}</p>
         </div>
 
         <div className="flex justify-between text-sm mb-4">
-          <p>Student Name: <span className="font-bold">{profile.name.toUpperCase()}</span></p>
+          <p>Student Name: <span className="font-bold">{profile.name ? profile.name.toUpperCase() : ''}</span></p>
           <p>Student Number: <span className="font-bold">2025-S00008</span></p>
         </div>
         <div className="flex justify-between text-sm mb-4">
