@@ -86,13 +86,11 @@ export function SettingsView() {
     const statusInfo = getStatusInfo();
 
     return (
-        <div className="space-y-6 max-w-2xl mx-auto">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Notification Settings</CardTitle>
-                    <CardDescription>Manage browser notifications for your schedule alerts.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
+        <div className="space-y-8">
+            <div>
+                <h2 className="text-2xl font-semibold tracking-tight">Notification Settings</h2>
+                <p className="text-muted-foreground mt-1">Manage browser notifications for your schedule alerts.</p>
+                <div className="mt-4 space-y-4">
                     <div className='flex items-center justify-between p-4 rounded-lg bg-muted'>
                         <div className="flex items-center gap-3">
                             <statusInfo.icon className={cn("w-6 h-6", statusInfo.color)} />
@@ -117,8 +115,8 @@ export function SettingsView() {
                             Notifications are sent 10 seconds before a scheduled item starts and right after it finishes. Make sure your browser has this page open to receive them.
                         </AlertDescription>
                     </Alert>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
         </div>
     );
 }
