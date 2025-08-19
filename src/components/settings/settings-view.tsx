@@ -313,31 +313,14 @@ export function SettingsView() {
             <Card>
                 <CardHeader>
                     <CardTitle>Data Management</CardTitle>
-                    <CardDescription>Export your data to a file or import it from a backup.</CardDescription>
+                    <CardDescription>Manage your application data.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="flex flex-col sm:flex-row gap-4">
-                        <Button onClick={handleExport} className="w-full sm:w-auto">
-                            <Download className="mr-2 h-4 w-4" />
-                            Export Data
-                        </Button>
-                        <Button onClick={handleImportClick} variant="outline" className="w-full sm:w-auto">
-                            <Upload className="mr-2 h-4 w-4" />
-                            Import from File
-                        </Button>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept=".json"
-                            className="hidden"
-                        />
-                    </div>
                      <Alert variant="destructive">
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle>Danger Zone</AlertTitle>
                         <AlertDescription>
-                            These actions are permanent and cannot be undone. Be careful.
+                            This action is permanent and cannot be undone. Be careful.
                         </AlertDescription>
                     </Alert>
                     <AlertDialog>
