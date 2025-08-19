@@ -24,20 +24,40 @@ const formatDuration = (minutes: number) => {
 }
 
 const formatCountdown = (seconds: number) => {
-    if (seconds < 0) return '00:00:00';
-    const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
-    const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
-    const s = (seconds % 60).toString().padStart(2, '0');
-    
-    if (h !== '00') {
-      return `${h}:${m}:${s}`;
-    }
-    return `${m}:${s}`;
+    if (seconds < 0) return '0s';
+
+    const days = Math.floor(seconds / (3600 * 24));
+    const hours = Math.floor((seconds % (3600 * 24)) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    if (days > 1) return `${days} days`;
+    if (days === 1) return `1 day`;
+    if (hours > 1) return `${hours} hours`;
+    if (hours === 1) return `1 hour`;
+    if (minutes > 1) return `${minutes} mins`;
+    if (minutes === 1) return `1 min`;
+    return `${secs}s`;
 }
+
+const formatRemainingTime = (seconds: number) => {
+    if (seconds < 0) return '00:00';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = (seconds % 60);
+    
+    let parts = [];
+    if (h > 0) parts.push(h.toString().padStart(2, '0'));
+    parts.push(m.toString().padStart(2, '0'));
+    parts.push(s.toString().padStart(2, '0'));
+
+    return parts.join(':');
+}
+
 
 const statusDisplay = (status: 'upcoming' | 'in-progress' | 'done', countdown: string) => {
   switch(status) {
-      case 'upcoming': return <p className="font-mono font-semibold text-xs tracking-tighter">{countdown}</p>;
+      case 'upcoming': return <p className="font-semibold text-xs text-center">{countdown}</p>;
       case 'in-progress': return (
           <div className="flex items-center gap-1 font-semibold text-xs">
               <Hourglass className="w-3.5 h-3.5"/>
@@ -138,8 +158,10 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         } else {
             const dayMap = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
             const itemDayIndex = dayMap.indexOf(item.day);
-            const currentDayIndex = (getDay(now) + 6) % 7; // Monday is 0
-
+            let currentDayIndex = getDay(now); 
+            if(currentDayIndex === 0) currentDayIndex = 7; // Sunday is 7, not 0
+            currentDayIndex -= 1; // Monday is 0
+            
             let dayDifference = itemDayIndex - currentDayIndex;
 
             const tempEndTime = parse(item.endTime, 'HH:mm', new Date());
@@ -197,7 +219,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
         const elapsedPercentage = totalDurationSecs > 0 ? Math.min(100, (secondsSinceStart / totalDurationSecs) * 100) : 0;
         setProgress(elapsedPercentage);
         setCountdown('In Progress');
-        setRemainingTime(formatCountdown(secondsUntilEnd));
+        setRemainingTime(formatRemainingTime(secondsUntilEnd));
         setProgressColor('#81C784'); // Green
       }
     }, 1000);
@@ -283,7 +305,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
           )}
         >
         <div className="p-2 w-28 flex flex-col items-center justify-center text-center shrink-0">
-           <div className="mb-1">{statusDisplay(status, countdown)}</div>
+           <div className="mb-1 h-8 flex items-center justify-center">{statusDisplay(status, countdown)}</div>
            <div className="relative w-24 h-24 flex items-center justify-center text-center">
               <svg className="absolute top-0 left-0 w-full h-full" viewBox="0 0 100 100">
                   <circle
@@ -316,7 +338,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                   {status === 'in-progress' ? (
                     <>
                       <p className="text-xs opacity-80">Remaining</p>
-                      <p className="font-bold text-sm font-mono">{remainingTime}</p>
+                      <p className="font-bold text-lg font-mono tracking-tighter">{remainingTime}</p>
                     </>
                   ) : (
                     <>
@@ -326,7 +348,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
                   )}
               </div>
             </div>
-           <p className="text-xs opacity-80 mt-1">{status === 'upcoming' ? 'Starts In' : 'Status'}</p>
+           <p className="text-xs opacity-80 mt-1 h-4">{status === 'upcoming' ? 'Starts In' : status === 'in-progress' ? '' : 'Status'}</p>
         </div>
         <div
             className="p-3 flex flex-col h-full flex-grow cursor-pointer min-w-0"
