@@ -18,8 +18,6 @@ interface Message {
     id: string;
     role: 'user' | 'ai' | 'system';
     content: React.ReactNode;
-    isAwaitingConfirmation?: boolean;
-    scheduleData?: ImportScheduleFromTextOutput['schedule'];
 }
 
 const generateColor = (str: string) => {
@@ -58,30 +56,6 @@ export function AiSettingsView() {
         }
     }, [messages]);
 
-    const handleConfirmImport = (scheduleData: ImportScheduleFromTextOutput['schedule'], messageId: string) => {
-        const newItems: ScheduleItem[] = scheduleData.map(item => ({
-            ...item,
-            id: uuidv4(),
-            color: generateColor(item.subject),
-        }));
-
-        setSchedule(prev => [...prev, ...newItems]);
-        setMessages(prev => prev.map(msg => 
-            msg.id === messageId ? { ...msg, isAwaitingConfirmation: false, content: `I've added ${newItems.length} item(s) to your schedule.` } : msg
-        ));
-        toast({
-            title: 'Import Successful!',
-            description: `${newItems.length} schedule items were imported.`,
-        });
-    };
-    
-    const handleCancelImport = (messageId: string) => {
-         setMessages(prev => prev.map(msg => 
-            msg.id === messageId ? { ...msg, isAwaitingConfirmation: false, content: "Okay, I won't add them. Let me know if there's anything else!" } : msg
-        ));
-    }
-
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!inputValue.trim() || isLoading) return;
@@ -92,30 +66,35 @@ export function AiSettingsView() {
             content: inputValue,
         };
         setMessages(prev => [...prev, userMessage]);
+        const description = inputValue;
         setInputValue('');
         setIsLoading(true);
 
         try {
-            const result = await runImportScheduleFromText({ description: inputValue });
+            const result = await runImportScheduleFromText({ description });
             const aiMessageId = uuidv4();
 
             if (result.schedule.length > 0) {
-                 const aiMessage: Message = {
+                const newItems: ScheduleItem[] = result.schedule.map(item => ({
+                    ...item,
+                    id: uuidv4(),
+                    color: generateColor(item.subject),
+                }));
+
+                setSchedule(prev => [...prev, ...newItems]);
+                
+                const successMessage = `Done! I've added ${newItems.length} item(s) to your schedule. You can view them on the Timetable page.`;
+                const aiMessage: Message = {
                     id: aiMessageId,
                     role: 'ai',
-                    content: (
-                        <div className="space-y-2">
-                            <p>I found {result.schedule.length} schedule item(s) from your description. Does this look correct?</p>
-                            <div className="text-xs font-mono bg-background/50 p-2 rounded-md max-h-24 overflow-y-auto">
-                                {result.schedule.map((item, i) => <div key={i}>- {item.subject} @ {item.day} {item.startTime}-{item.endTime}</div>)}
-                            </div>
-                            <p>Would you like me to add them to your timetable?</p>
-                        </div>
-                    ),
-                    isAwaitingConfirmation: true,
-                    scheduleData: result.schedule,
+                    content: successMessage
                 };
-                 setMessages(prev => [...prev, aiMessage]);
+                setMessages(prev => [...prev, aiMessage]);
+
+                toast({
+                    title: 'Import Successful!',
+                    description: `${newItems.length} schedule items were imported.`,
+                });
             } else {
                  const aiMessage: Message = {
                     id: aiMessageId,
@@ -163,12 +142,6 @@ export function AiSettingsView() {
                                     message.role === 'ai' ? "bg-background rounded-tl-none" : "bg-primary text-primary-foreground rounded-tr-none"
                                 )}>
                                     <div className="text-sm">{message.content}</div>
-                                    {message.isAwaitingConfirmation && message.scheduleData && (
-                                        <div className="flex gap-2 mt-3">
-                                            <Button size="sm" variant="secondary" onClick={() => handleConfirmImport(message.scheduleData!, message.id)}>Confirm</Button>
-                                            <Button size="sm" variant="ghost" onClick={() => handleCancelImport(message.id)}>Cancel</Button>
-                                        </div>
-                                    )}
                                 </div>
                                  {message.role === 'user' && (
                                     <Avatar className="w-8 h-8">
