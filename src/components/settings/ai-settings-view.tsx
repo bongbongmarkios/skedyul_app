@@ -9,7 +9,7 @@ import type { ScheduleItem } from "@/lib/types";
 import { runImportScheduleFromText, ImportScheduleFromTextOutput } from "@/lib/actions";
 import { v4 as uuidv4 } from "uuid";
 import { Input } from "@/components/ui/input";
-import { Loader2, Wand2, Send, Bot, User } from "lucide-react";
+import { Loader2, Wand2, Send, Bot, User, Paperclip } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -40,11 +40,12 @@ export function AiSettingsView() {
         {
             id: uuidv4(),
             role: 'ai',
-            content: "Hello! Describe your schedule, and I'll help you import it. For example, 'Math is on MWF 10-11am in Room 101'."
+            content: "Hello! Describe your schedule, or upload a file, and I'll help you import it."
         }
     ]);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
     const viewportRef = useRef<HTMLDivElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
 
     useEffect(() => {
@@ -56,22 +57,11 @@ export function AiSettingsView() {
         }
     }, [messages]);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!inputValue.trim() || isLoading) return;
-
-        const userMessage: Message = {
-            id: uuidv4(),
-            role: 'user',
-            content: inputValue,
-        };
-        setMessages(prev => [...prev, userMessage]);
-        const description = inputValue;
-        setInputValue('');
+    const processAndSubmit = async (description: string, photoDataUri?: string) => {
         setIsLoading(true);
 
         try {
-            const result = await runImportScheduleFromText({ description });
+            const result = await runImportScheduleFromText({ description, photoDataUri });
             const aiMessageId = uuidv4();
 
             if (result.schedule.length > 0) {
@@ -121,6 +111,63 @@ export function AiSettingsView() {
             setIsLoading(false);
         }
     };
+    
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!inputValue.trim() || isLoading) return;
+
+        const userMessage: Message = {
+            id: uuidv4(),
+            role: 'user',
+            content: inputValue,
+        };
+        setMessages(prev => [...prev, userMessage]);
+        const description = inputValue;
+        setInputValue('');
+        await processAndSubmit(description);
+    };
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        if (file.type.startsWith('image/')) {
+             reader.onload = (e) => {
+                const dataUri = e.target?.result as string;
+                const userMessage: Message = {
+                    id: uuidv4(),
+                    role: 'user',
+                    content: <img src={dataUri} alt="Uploaded schedule" className="max-w-xs rounded-lg" />
+                };
+                setMessages(prev => [...prev, userMessage]);
+                processAndSubmit("Extract schedule from this image.", dataUri);
+             };
+             reader.readAsDataURL(file);
+        } else if (file.type === 'text/plain') {
+            reader.onload = (e) => {
+                const text = e.target?.result as string;
+                const userMessage: Message = {
+                    id: uuidv4(),
+                    role: 'user',
+                    content: `Uploaded file content:\n${text}`
+                };
+                setMessages(prev => [...prev, userMessage]);
+                processAndSubmit(text);
+            };
+            reader.readAsText(file);
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Unsupported File Type',
+                description: 'Please upload an image or a plain text file.',
+            });
+        }
+
+        // Reset file input to allow re-selection of the same file
+        event.target.value = '';
+    };
 
     return (
         <div className="flex flex-col h-full max-h-[calc(100vh-280px)] md:max-h-[calc(100vh-250px)]">
@@ -164,6 +211,17 @@ export function AiSettingsView() {
                 </ScrollArea>
             </div>
              <form onSubmit={handleSubmit} className="flex items-center gap-2">
+                 <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept="image/*,text/plain"
+                    className="hidden"
+                />
+                <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isLoading}>
+                    <Paperclip className="h-5 w-5" />
+                    <span className="sr-only">Attach file</span>
+                </Button>
                 <Input
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}

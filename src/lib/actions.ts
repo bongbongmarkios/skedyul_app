@@ -1,3 +1,4 @@
+
 'use server';
 
 import { optimizeTimetable, type OptimizeTimetableInput, type OptimizeTimetableOutput } from "@/ai/flows/optimize-timetable";
@@ -20,6 +21,6 @@ export async function runImportScheduleFromText(input: ImportScheduleFromTextInp
         return result;
     } catch (error) {
         console.error("Error importing schedule from text:", error);
-        throw new Error("Failed to import schedule using AI. Please check your description and try again.");
+        throw new Error("Failed to import schedule using AI. Please check the file or description and try again.");
     }
 }
