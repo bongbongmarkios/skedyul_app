@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Edit, Trash2, Clock, StickyNote, User, MapPin, Info, BookOpen, ChevronDown, Hourglass, CheckCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { differenceInMinutes, parse, format, differenceInSeconds, isPast, isFuture, getDay, addDays, set } from 'date-fns';
+import useLocalStorage from '@/hooks/use-local-storage';
 
 interface ScheduleItemCardProps {
   item: ScheduleItem;
@@ -83,6 +84,8 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
   const [notificationPermission, setNotificationPermission] = useState('default');
   const [isSwiped, setIsSwiped] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  
+  const [notificationTime] = useLocalStorage<number>('notificationTime', 10);
   
   const startingSoonNotified = useRef(false);
   const finishedNotified = useRef(false);
@@ -190,8 +193,8 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
       const secondsUntilEnd = differenceInSeconds(endTime, now);
 
        // Notification logic
-      if (secondsUntilStart > 0 && secondsUntilStart <= 10 && !startingSoonNotified.current) {
-        showNotification(`${item.subject} starting soon!`, `Your session starts in 10 seconds.`, 'start');
+      if (secondsUntilStart > 0 && secondsUntilStart <= notificationTime && !startingSoonNotified.current) {
+        showNotification(`${item.subject} starting soon!`, `Your session starts in ${formatCountdown(secondsUntilStart)}.`, 'start');
         startingSoonNotified.current = true;
       }
       
@@ -225,7 +228,7 @@ export function ScheduleItemCard({ item, onEdit, onDelete }: ScheduleItemCardPro
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [item.startTime, item.endTime, item.subject, item.day, item.date, notificationPermission]);
+  }, [item.startTime, item.endTime, item.subject, item.day, item.date, notificationPermission, notificationTime]);
 
 
   const handleEditClick = (e: React.MouseEvent | React.TouchEvent) => {

@@ -16,6 +16,8 @@ import { runImportScheduleFromText } from '@/lib/actions';
 import { Textarea } from '../ui/textarea';
 import { v4 as uuidv4 } from 'uuid';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Label } from '../ui/label';
 
 
 const generateColor = (str: string) => {
@@ -31,6 +33,7 @@ const generateColor = (str: string) => {
 
 export function SettingsView() {
     const [notificationPermission, setNotificationPermission] = useState('default');
+    const [notificationTime, setNotificationTime] = useLocalStorage<number>('notificationTime', 10);
     const { toast } = useToast();
 
     useEffect(() => {
@@ -84,6 +87,13 @@ export function SettingsView() {
     };
 
     const statusInfo = getStatusInfo();
+    const reminderOptions = [
+        { value: 10, label: '10 seconds before' },
+        { value: 30, label: '30 seconds before' },
+        { value: 60, label: '1 minute before' },
+        { value: 300, label: '5 minutes before' },
+        { value: 600, label: '10 minutes before' },
+    ];
 
     return (
         <div className="space-y-8">
@@ -112,9 +122,32 @@ export function SettingsView() {
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle>How it works</AlertTitle>
                         <AlertDescription>
-                            Notifications are sent 10 seconds before a scheduled item starts and right after it finishes. Make sure your browser has this page open to receive them.
+                            Notifications are sent based on your selection below. Make sure your browser has this page open to receive them.
                         </AlertDescription>
                     </Alert>
+
+                     <div className="space-y-2 pt-4">
+                        <Label htmlFor="reminder-time">Reminder Time</Label>
+                        <Select
+                            value={String(notificationTime)}
+                            onValueChange={(value) => setNotificationTime(Number(value))}
+                        >
+                            <SelectTrigger id="reminder-time" className="w-full">
+                                <SelectValue placeholder="Select a reminder time" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {reminderOptions.map(option => (
+                                    <SelectItem key={option.value} value={String(option.value)}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <p className="text-sm text-muted-foreground">
+                            Choose when you want to be notified before an event starts.
+                        </p>
+                    </div>
+
                 </div>
             </div>
         </div>
