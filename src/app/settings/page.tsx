@@ -38,13 +38,13 @@ export default function SettingsPage({ params, searchParams }: { params: any, se
             </header>
             
             <div className="p-4 border-b">
-                <div className="flex flex-wrap w-full justify-center items-center gap-2">
+                <div className="flex w-full justify-center items-center gap-2">
                     {tabs.map((tab) => (
                         <Button
                             key={tab.id}
                             variant={activeTab === tab.id ? 'default' : 'outline'}
                             onClick={() => setActiveTab(tab.id)}
-                            className="shrink-0"
+                            className="flex-1"
                         >
                             <tab.icon className="mr-2 h-4 w-4" />
                             {tab.label}
