@@ -41,10 +41,10 @@ export default function ExportPage() {
 
   useEffect(() => {
     setIsClient(true);
-    if (searchParams.get('download') === 'true') {
-        setTimeout(() => window.print(), 500); // Timeout to allow content to render
-    }
-  }, [searchParams]);
+    // Automatically trigger print dialog when component mounts on the client
+    const timer = setTimeout(() => window.print(), 500);
+    return () => clearTimeout(timer);
+  }, []);
 
   const uniqueSubjects = useMemo(() => {
     if (!isClient) return [];
@@ -94,14 +94,6 @@ export default function ExportPage() {
               <p className="text-xs">*Website: antiquespride.edu.ph *Email Address: ua@antiquespride.edu.ph</p>
             </div>
           </div>
-          <div className="flex gap-2 print:hidden">
-            <Button onClick={() => window.print()}>
-              <Printer className="mr-2 h-4 w-4" /> Print Schedule
-            </Button>
-            <Button variant="outline" onClick={() => window.print()}>
-                <Download className="mr-2 h-4 w-4" /> Download PDF
-            </Button>
-          </div>
         </header>
 
         <div className="text-center my-4">
@@ -147,7 +139,7 @@ export default function ExportPage() {
 
         <div className="border-2 border-black relative">
             <div 
-                className="grid grid-cols-[60px_repeat(7,1fr)] grid-rows-[30px_repeat(29,25px)] text-xs"
+                className="grid grid-cols-[auto_repeat(7,1fr)] grid-rows-[30px_repeat(29,25px)] text-xs"
             >
                 {/* Header */}
                 <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center">TIME</div>
@@ -155,7 +147,7 @@ export default function ExportPage() {
 
                 {/* Time Slots */}
                 {timeSlots.map((time, index) => (
-                  <div key={time} className="col-start-1 text-center border-r border-b border-black flex items-center justify-center">
+                  <div key={time} className="col-start-1 text-center border-r border-b border-black flex items-center justify-center px-1">
                     {time}
                   </div>
                 ))}
