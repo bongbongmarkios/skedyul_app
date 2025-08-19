@@ -121,15 +121,13 @@ export default function SettingsPage({ params, searchParams }: { params: any, se
                 <div></div>
             </header>
             <main className="flex-1 p-4 overflow-auto">
-                 <div className="space-y-6 max-w-2xl mx-auto">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>AI Schedule Importer</CardTitle>
-                            <CardDescription>
-                                Paste a description of your schedule, and the AI will automatically add it to your timetable.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
+                 <div className="space-y-8 max-w-2xl mx-auto">
+                     <div>
+                        <h2 className="text-2xl font-semibold tracking-tight">AI Schedule Importer</h2>
+                        <p className="text-muted-foreground mt-1">
+                            Paste a description of your schedule, and the AI will automatically add it to your timetable.
+                        </p>
+                        <div className="mt-4 space-y-4">
                             <Textarea
                                 placeholder="e.g., Math class is on MWF from 10am to 11am in Room 101 with Dr. Smith. Science lab is on Tuesdays 1pm-3pm."
                                 value={importText}
@@ -141,8 +139,8 @@ export default function SettingsPage({ params, searchParams }: { params: any, se
                                 {isImporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
                                 {isImporting ? 'Importing...' : 'Import with AI'}
                             </Button>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
 
                     <Card>
                         <CardHeader>
