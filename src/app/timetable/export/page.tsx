@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
 import { ScheduleItem, daysOfWeek } from '@/lib/types';
 import { UserProfile } from '@/app/profile/page';
