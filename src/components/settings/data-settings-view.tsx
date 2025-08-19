@@ -32,16 +32,18 @@ export function DataSettingsView() {
             description: 'Your application has been reset.',
         });
         setIsAlertOpen(false);
+        // Optional: reload the page to reflect the reset state
+        window.location.reload();
     };
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 text-center">
             <div>
                 <h2 className="text-2xl font-semibold tracking-tight">Data Management</h2>
-                <p className="text-muted-foreground mt-1">
-                    Manage your application data. Be careful, these actions cannot be undone.
+                <p className="text-muted-foreground mt-1 max-w-md mx-auto">
+                    Manage your application data. Be careful, this action cannot be undone.
                 </p>
-                <div className="mt-4">
+                <div className="mt-6 flex justify-center">
                      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
                         <AlertDialogTrigger asChild>
                             <Button variant="destructive">
