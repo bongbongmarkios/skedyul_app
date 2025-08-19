@@ -160,14 +160,6 @@ export function SettingsView() {
 
     return (
         <div className="space-y-6 max-w-2xl mx-auto">
-             <a href="#notification-settings-card" className="block cursor-pointer hover:shadow-lg transition-shadow rounded-lg">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Notifications</CardTitle>
-                        <CardDescription>Click to configure your notification preferences.</CardDescription>
-                    </CardHeader>
-                </Card>
-            </a>
             <Card id="notification-settings-card">
                 <CardHeader>
                     <CardTitle>Notification Settings</CardTitle>
