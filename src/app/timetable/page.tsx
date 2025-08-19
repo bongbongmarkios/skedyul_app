@@ -2,8 +2,7 @@
 'use client';
 import { TimetableView } from "@/components/timetable/timetable-view";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Printer, Download, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -16,35 +15,19 @@ export default function TimetablePage({ params, searchParams }: { params: any, s
             <p className="text-muted-foreground">Here is your weekly schedule.</p>
         </div>
         <TooltipProvider>
-            <DropdownMenu>
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="icon">
-                                <Upload className="h-4 w-4" />
-                                <span className="sr-only">Export Options</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>Export Schedule</p>
-                    </TooltipContent>
-                </Tooltip>
-                <DropdownMenuContent>
-                    <DropdownMenuItem asChild>
-                         <Link href="/timetable/export">
-                            <Printer className="mr-2 h-4 w-4" />
-                            <span>Print</span>
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href="/timetable/export?download=true">
-                            <Download className="mr-2 h-4 w-4" />
-                            <span>Download as PDF</span>
-                        </Link>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline" asChild>
+                <Link href="/timetable/export">
+                  <Upload className="mr-2 h-4 w-4" />
+                  Export
+                </Link>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Export Schedule</p>
+            </TooltipContent>
+          </Tooltip>
         </TooltipProvider>
       </header>
       <main className="flex-1 p-4 overflow-auto">
