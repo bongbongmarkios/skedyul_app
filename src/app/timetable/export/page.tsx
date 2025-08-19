@@ -42,9 +42,11 @@ export default function ExportPage() {
   useEffect(() => {
     setIsClient(true);
     // Automatically trigger print dialog when component mounts on the client
-    const timer = setTimeout(() => window.print(), 500);
-    return () => clearTimeout(timer);
-  }, []);
+    if (searchParams.get('action') === 'print' || searchParams.get('action') === 'download') {
+        const timer = setTimeout(() => window.print(), 500);
+        return () => clearTimeout(timer);
+    }
+  }, [searchParams]);
 
   const uniqueSubjects = useMemo(() => {
     if (!isClient) return [];
@@ -82,7 +84,18 @@ export default function ExportPage() {
   }
 
   return (
-    <div className="bg-white text-black p-8 font-sans">
+    <div className="bg-white text-black p-4 sm:p-8 font-sans">
+        <style jsx global>{`
+            @media print {
+                body {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+                .print-hidden {
+                    display: none;
+                }
+            }
+        `}</style>
       <div className="max-w-4xl mx-auto">
         <header className="flex justify-center items-center text-center mb-4">
           <div className="flex items-center gap-4">
@@ -139,42 +152,60 @@ export default function ExportPage() {
 
         <div className="border-2 border-black relative">
             <div 
-                className="grid grid-cols-[auto_repeat(7,1fr)] grid-rows-[30px_repeat(29,25px)] text-xs"
+                className="grid grid-cols-[auto_repeat(7,1fr)] grid-rows-[auto] text-xs"
             >
                 {/* Header */}
-                <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center">TIME</div>
-                {daysOfWeek.map(day => <div key={day} className="font-bold p-1 border-r border-b border-black last:border-r-0 flex items-center justify-center">{day.toUpperCase()}</div>)}
+                <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center sticky top-0 bg-white z-10">TIME</div>
+                {daysOfWeek.map(day => <div key={day} className="font-bold p-1 border-r border-b border-black last:border-r-0 flex items-center justify-center sticky top-0 bg-white z-10">{day.toUpperCase()}</div>)}
 
-                {/* Time Slots */}
-                {timeSlots.map((time, index) => (
-                  <div key={time} className="col-start-1 text-center border-r border-b border-black flex items-center justify-center px-1">
-                    {time}
-                  </div>
-                ))}
+                {/* Time Slots & Grid */}
+                <div className="col-start-1 col-span-1 row-start-2 row-span-29">
+                    {timeSlots.map((time) => (
+                      <div key={time} className="h-[25px] text-center border-r border-b border-black flex items-center justify-center px-1">
+                        {time}
+                      </div>
+                    ))}
+                </div>
                 
-                {/* Background Grid Cells */}
-                {Array.from({length: 29 * 7}).map((_, i) => {
-                    const row = Math.floor(i / 7) + 2;
-                    const col = (i % 7) + 2;
-                    return <div key={i} style={{gridRow: row, gridColumn: col}} className="border-r border-b border-black/20"></div>
-                })}
+                <div className="col-start-2 col-span-7 row-start-2 row-span-29 grid grid-cols-7 grid-rows-29 relative">
+                    {/* Background Grid Cells */}
+                    {Array.from({length: 29 * 7}).map((_, i) => {
+                        const row = Math.floor(i / 7) + 1;
+                        const col = (i % 7) + 1;
+                        return <div key={i} style={{gridRow: row, gridColumn: col}} className="border-r border-b border-black/20 last:border-r-0"></div>
+                    })}
 
-                 {/* Schedule Items */}
-                 {schedule.filter(item => !item.date).map(item => {
-                     const pos = getGridPosition(item);
-                     if (!pos.gridColumnStart) return null;
-                     return (
-                        <div 
-                            key={item.id} 
-                            className="p-1 text-center text-white rounded-md flex flex-col justify-center items-center m-px" 
-                            style={{ ...pos, backgroundColor: item.color, fontSize: '10px', lineHeight: '1.2' }}
-                        >
-                            <p className="font-bold">{item.subject}</p>
-                            <p>{item.details}</p>
-                            <p>{item.room}</p>
-                        </div>
-                     )
-                 })}
+                    {/* Schedule Items */}
+                    {schedule.filter(item => !item.date).map(item => {
+                        const pos = getGridPosition(item);
+                        if (!pos.gridColumnStart) return null;
+                        
+                        const adjustedPos = {
+                            gridColumn: `${pos.gridColumnStart - 1} / span 1`,
+                            gridRow: `${pos.gridRowStart - 1} / span ${pos.gridRowEnd - pos.gridRowStart}`
+                        };
+
+                        return (
+                            <div 
+                                key={item.id} 
+                                className="p-1 text-center text-white rounded-md flex flex-col justify-center items-center m-px absolute w-full" 
+                                style={{
+                                    ...adjustedPos,
+                                    height: `calc(${(pos.gridRowEnd - pos.gridRowStart) * 25}px - 2px)`,
+                                    top: `${(pos.gridRowStart - 2) * 25}px`,
+                                    left: 0,
+                                    backgroundColor: item.color, 
+                                    fontSize: '10px', 
+                                    lineHeight: '1.2' 
+                                }}
+                            >
+                                <p className="font-bold">{item.subject}</p>
+                                <p>{item.details}</p>
+                                <p>{item.room}</p>
+                            </div>
+                        )
+                    })}
+                </div>
             </div>
         </div>
         <footer className="flex justify-between text-xs pt-2">
@@ -184,4 +215,5 @@ export default function ExportPage() {
       </div>
     </div>
   );
-}
+
+    
