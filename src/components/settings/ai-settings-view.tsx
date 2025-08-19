@@ -9,7 +9,7 @@ import type { ScheduleItem } from "@/lib/types";
 import { runImportScheduleFromText, ImportScheduleFromTextOutput } from "@/lib/actions";
 import { v4 as uuidv4 } from "uuid";
 import { Input } from "@/components/ui/input";
-import { Loader2, Wand2, Send, Bot, User, Paperclip } from "lucide-react";
+import { Loader2, Wand2, Send, Bot, User, Paperclip, FileText } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -132,6 +132,7 @@ export function AiSettingsView() {
         if (!file) return;
 
         const reader = new FileReader();
+        const fileName = file.name;
 
         if (file.type.startsWith('image/')) {
              reader.onload = (e) => {
@@ -157,11 +158,23 @@ export function AiSettingsView() {
                 processAndSubmit(text);
             };
             reader.readAsText(file);
+        } else if (file.type === 'application/pdf') {
+            reader.onload = (e) => {
+                const dataUri = e.target?.result as string;
+                const userMessage: Message = {
+                    id: uuidv4(),
+                    role: 'user',
+                    content: <div className="flex items-center gap-2"><FileText className="w-4 h-4" /><span>{fileName}</span></div>
+                };
+                setMessages(prev => [...prev, userMessage]);
+                processAndSubmit("Extract schedule from this PDF.", dataUri);
+             };
+             reader.readAsDataURL(file);
         } else {
             toast({
                 variant: 'destructive',
                 title: 'Unsupported File Type',
-                description: 'Please upload an image or a plain text file.',
+                description: 'Please upload an image, PDF, or a plain text file.',
             });
         }
 
@@ -215,7 +228,7 @@ export function AiSettingsView() {
                     type="file"
                     ref={fileInputRef}
                     onChange={handleFileChange}
-                    accept="image/*,text/plain"
+                    accept="image/*,text/plain,application/pdf"
                     className="hidden"
                 />
                 <Button type="button" variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isLoading}>
