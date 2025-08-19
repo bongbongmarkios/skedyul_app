@@ -16,7 +16,7 @@ export default function SettingsPage({ params, searchParams }: { params: any, se
     const [activeTab, setActiveTab] = useState<SettingsTab>('notifications');
 
     const tabs: { id: SettingsTab; label: string; icon: React.ElementType }[] = [
-        { id: 'notifications', label: 'Notifications', icon: Bell },
+        { id: 'notifications', label: 'Notif', icon: Bell },
         { id: 'ai', label: 'AI', icon: Wand2 },
         { id: 'data', label: 'Data', icon: Trash2 },
     ];
