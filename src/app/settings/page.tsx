@@ -38,7 +38,7 @@ export default function SettingsPage({ params, searchParams }: { params: any, se
             </header>
             
             <div className="p-4 border-b">
-                <div className="flex w-full justify-center items-center gap-1 sm:gap-2 overflow-x-auto pb-2">
+                <div className="flex flex-wrap w-full justify-center items-center gap-2">
                     {tabs.map((tab) => (
                         <Button
                             key={tab.id}
