@@ -46,11 +46,13 @@ export function AiSettingsView() {
         }
     ]);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const viewportRef = useRef<HTMLDivElement>(null);
+
 
     useEffect(() => {
-        if (scrollAreaRef.current) {
-            scrollAreaRef.current.scrollTo({
-                top: scrollAreaRef.current.scrollHeight,
+        if (viewportRef.current) {
+            viewportRef.current.scrollTo({
+                top: viewportRef.current.scrollHeight,
                 behavior: 'smooth'
             });
         }
@@ -142,13 +144,13 @@ export function AiSettingsView() {
     };
 
     return (
-        <div className="flex flex-col h-full max-h-[calc(100vh-250px)]">
+        <div className="flex flex-col h-full max-h-[calc(100vh-280px)] md:max-h-[calc(100vh-250px)]">
             <h2 className="text-2xl font-semibold tracking-tight">AI Schedule Importer</h2>
             <p className="text-muted-foreground mt-1">
                 Chat with our AI to automatically add items to your timetable.
             </p>
             <div className="flex-grow my-4 overflow-hidden rounded-lg border bg-muted/30">
-                <ScrollArea className="h-full" ref={scrollAreaRef}>
+                <ScrollArea className="h-full" ref={scrollAreaRef} viewportRef={viewportRef}>
                     <div className="p-4 space-y-4">
                         {messages.map((message) => (
                             <div key={message.id} className={cn("flex items-start gap-3", message.role === 'user' && "justify-end")}>
