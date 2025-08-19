@@ -23,7 +23,8 @@ const ImportScheduleFromTextOutputSchema = z.object({
   schedule: z
     .array(
       z.object({
-        subject: z.string().describe('The name of the subject or event.'),
+        subject: z.string().describe('The name of the subject or event (often a course code).'),
+        details: z.string().optional().describe('The full, more descriptive name of the subject or event.'),
         day: z.enum(daysOfWeek).describe('The day of the week for the schedule item.'),
         startTime: z.string().describe('The start time in HH:mm format.'),
         endTime: z.string().describe('The end time in HH:mm format.'),
@@ -47,7 +48,8 @@ const prompt = ai.definePrompt({
   prompt: `You are an AI assistant that converts a natural language description of a class schedule into a structured JSON format.
 
   The user will provide a text description of their schedule. Your task is to parse this description and extract the following details for each class/event:
-  - subject: The name of the subject or event.
+  - subject: The name of the subject or event (often a course code, e.g., "COMPU 1").
+  - details: (Optional) The full, more descriptive name of the subject (e.g., "Computer Fundamentals and Programming").
   - day: The day of the week (must be one of: ${daysOfWeek.join(', ')}).
   - startTime: The start time in 24-hour HH:mm format.
   - endTime: The end time in 24-hour HH:mm format.
@@ -60,6 +62,7 @@ const prompt = ai.definePrompt({
 
   Please analyze the text and return a JSON object containing an array of schedule items.
   If the user mentions "MWF" or "TTh", create separate entries for each day (e.g., one for Monday, one for Wednesday, one for Friday).
+  If a subject has both a code and a full name, use the code for 'subject' and the full name for 'details'.
   `,
 });
 
