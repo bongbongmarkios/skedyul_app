@@ -3,11 +3,11 @@
 
 import { useRef, useState, useEffect } from 'react';
 import useLocalStorage from '@/hooks/use-local-storage';
-import { ScheduleItem, TaskItem } from '@/lib/types';
+import { ScheduleItem, TaskItem, TeacherItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, Download, AlertTriangle, Bell, BellRing, BellOff, Wand2, Loader2 } from 'lucide-react';
+import { Upload, Download, AlertTriangle, Bell, BellRing, BellOff, Wand2, Loader2, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from '../ui/badge';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,8 @@ import type { UserProfile } from '@/app/profile/page';
 import { runImportScheduleFromText } from '@/lib/actions';
 import { Textarea } from '../ui/textarea';
 import { v4 as uuidv4 } from 'uuid';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+
 
 const generateColor = (str: string) => {
     let hash = 0;
@@ -34,6 +36,8 @@ export function SettingsView() {
     const [profilePic, setProfilePic] = useLocalStorage<string | null>('profilePic', null);
     const [coverPhoto, setCoverPhoto] = useLocalStorage<string | null>('coverPhoto', null);
     const [grades, setGrades] = useLocalStorage<any[]>('grades', []);
+    const [teachers, setTeachers] = useLocalStorage<TeacherItem[]>('teachers', []);
+
     const [isAiImporting, setIsAiImporting] = useState(false);
     const [importText, setImportText] = useState('');
 
@@ -71,6 +75,7 @@ export function SettingsView() {
                 profilePic,
                 coverPhoto,
                 grades,
+                teachers,
             };
             const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
                 JSON.stringify(dataToExport, null, 2)
@@ -116,6 +121,7 @@ export function SettingsView() {
                     if (typeof importedData.profilePic === 'string' || importedData.profilePic === null) setProfilePic(importedData.profilePic);
                     if (typeof importedData.coverPhoto === 'string' || importedData.coverPhoto === null) setCoverPhoto(importedData.coverPhoto);
                     if (Array.isArray(importedData.grades)) setGrades(importedData.grades);
+                    if (Array.isArray(importedData.teachers)) setTeachers(importedData.teachers);
                     
                     toast({
                         title: 'Import Successful',
@@ -198,6 +204,20 @@ export function SettingsView() {
             title: "Permission Already Granted",
             description: "To disable notifications, please go to your browser's site settings for this page and change the permission from 'Allow' to 'Block'.",
             duration: 10000,
+        });
+    };
+
+    const handleDeleteAllData = () => {
+        setSchedule([]);
+        setTasks([]);
+        setProfile({} as UserProfile);
+        setProfilePic(null);
+        setCoverPhoto(null);
+        setGrades([]);
+        setTeachers([]);
+        toast({
+            title: 'All Data Deleted',
+            description: 'Your application has been reset.',
         });
     };
 
@@ -315,11 +335,33 @@ export function SettingsView() {
                     </div>
                      <Alert variant="destructive">
                         <AlertTriangle className="h-4 w-4" />
-                        <AlertTitle>Warning</AlertTitle>
+                        <AlertTitle>Danger Zone</AlertTitle>
                         <AlertDescription>
-                            Importing a file will overwrite your current data. Make sure to export your current data first if you want to keep it.
+                            These actions are permanent and cannot be undone. Be careful.
                         </AlertDescription>
                     </Alert>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive" className="w-full sm:w-auto">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete All Data
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete all of your application data, including your schedule, tasks, profile, and settings.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDeleteAllData}>
+                                    Yes, delete everything
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </CardContent>
             </Card>
         </div>
