@@ -11,7 +11,7 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from '@/components/ui/sidebar';
-import { CalendarDays, Wand2, Settings, School, ListTodo, LayoutDashboard, User, BookUser, GraduationCap, Bell } from 'lucide-react';
+import { CalendarDays, Wand2, Settings, School, ListTodo, LayoutDashboard, User, BookUser, GraduationCap } from 'lucide-react';
 
 export function MainSidebar() {
   const pathname = usePathname();
@@ -23,7 +23,6 @@ export function MainSidebar() {
     { href: '/profile', label: 'Profile', icon: User },
     { href: '/teachers', label: 'Teachers', icon: BookUser },
     { href: '/grade', label: 'Grade', icon: GraduationCap },
-    { href: '/notifications', label: 'Notifications', icon: Bell },
     { href: '/optimize', label: 'AI Optimizer', icon: Wand2 },
     { href: '/settings', label: 'Settings', icon: Settings },
   ];
@@ -42,7 +41,7 @@ export function MainSidebar() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname === item.href || (item.href === '/settings' && pathname === '/notifications')}
                 tooltip={{ children: item.label, side: 'right' }}
               >
                 <Link href={item.href}>
