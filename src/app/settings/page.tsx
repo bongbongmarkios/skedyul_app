@@ -14,6 +14,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Trash2, Wand2 } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 const generateColor = (str: string) => {
     let hash = 0;
@@ -142,14 +143,14 @@ export default function SettingsPage({ params, searchParams }: { params: any, se
                         </div>
                     </div>
 
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Data Management</CardTitle>
-                            <CardDescription>
-                                Manage your application data. Be careful, these actions cannot be undone.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
+                    <Separator />
+
+                    <div>
+                        <h2 className="text-2xl font-semibold tracking-tight">Data Management</h2>
+                        <p className="text-muted-foreground mt-1">
+                            Manage your application data. Be careful, these actions cannot be undone.
+                        </p>
+                        <div className="mt-4">
                              <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
                                 <AlertDialogTrigger asChild>
                                     <Button variant="destructive">
@@ -170,8 +171,8 @@ export default function SettingsPage({ params, searchParams }: { params: any, se
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
                             </AlertDialog>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
                 </div>
             </main>
         </div>
