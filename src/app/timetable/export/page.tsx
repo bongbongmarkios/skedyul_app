@@ -84,7 +84,7 @@ export default function ExportPage() {
   return (
     <div className="bg-white text-black p-8 font-sans">
       <div className="max-w-4xl mx-auto">
-        <header className="flex justify-between items-start mb-4">
+        <header className="flex justify-center items-center text-center mb-4">
           <div className="flex items-center gap-4">
             <Image src="https://placehold.co/80x80.png" alt="University Logo" width={80} height={80} data-ai-hint="university logo"/>
             <div>
@@ -156,7 +156,7 @@ export default function ExportPage() {
                 {Array.from({length: 29 * 7}).map((_, i) => {
                     const row = Math.floor(i / 7) + 2;
                     const col = (i % 7) + 2;
-                    return <div key={i} style={{gridRow: row, gridColumn: col}} className="border-r border-b border-black/20 last:border-r-0"></div>
+                    return <div key={i} style={{gridRow: row, gridColumn: col}} className="border-r border-b border-black/20"></div>
                 })}
 
                  {/* Schedule Items */}
