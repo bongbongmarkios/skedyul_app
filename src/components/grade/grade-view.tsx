@@ -33,16 +33,20 @@ export function GradeView() {
     useEffect(() => {
         if (!isClient) return;
 
-        const subjectsFromSchedule = schedule.map(item => item.subject);
+        const subjectsFromSchedule = schedule
+            .filter(item => !item.date) // Filter out events with specific dates
+            .map(item => item.subject);
         const uniqueSubjects = [...new Set(subjectsFromSchedule)];
 
         setGrades(prevGrades => {
             const newGrades = [...prevGrades];
+            // Add new subjects from schedule that are not in the grades list yet
             uniqueSubjects.forEach(subject => {
                 if (!newGrades.some(g => g.subject === subject)) {
                     newGrades.push({ subject, grade: 0, credits: 0 });
                 }
             });
+            // Filter out grades for subjects that are no longer in the schedule, unless they have a grade > 0
             return newGrades.filter(g => uniqueSubjects.includes(g.subject) || g.grade > 0);
         });
     }, [schedule, isClient, setGrades]);
