@@ -66,91 +66,6 @@ export function SettingsView() {
     };
 
 
-    const handleExport = () => {
-        try {
-            const dataToExport = {
-                schedule,
-                tasks,
-                profile,
-                profilePic,
-                coverPhoto,
-                grades,
-                teachers,
-            };
-            const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-                JSON.stringify(dataToExport, null, 2)
-            )}`;
-            const link = document.createElement('a');
-            link.href = jsonString;
-            link.download = `skedyul-backup-${new Date().toISOString().split('T')[0]}.json`;
-            link.click();
-            toast({
-                title: 'Export Successful',
-                description: 'Your data has been downloaded.',
-            });
-        } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Export Failed',
-                description: 'Could not export your data.',
-            });
-        }
-    };
-    
-    const handleImportClick = () => {
-        fileInputRef.current?.click();
-    };
-
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const text = e.target?.result;
-                if (typeof text !== 'string') {
-                    throw new Error("File content is not valid text.");
-                }
-                const importedData = JSON.parse(text);
-                
-                if (importedData && typeof importedData === 'object') {
-                    if (Array.isArray(importedData.schedule)) setSchedule(importedData.schedule);
-                    if (Array.isArray(importedData.tasks)) setTasks(importedData.tasks);
-                    if (importedData.profile) setProfile(importedData.profile);
-                    if (typeof importedData.profilePic === 'string' || importedData.profilePic === null) setProfilePic(importedData.profilePic);
-                    if (typeof importedData.coverPhoto === 'string' || importedData.coverPhoto === null) setCoverPhoto(importedData.coverPhoto);
-                    if (Array.isArray(importedData.grades)) setGrades(importedData.grades);
-                    if (Array.isArray(importedData.teachers)) setTeachers(importedData.teachers);
-                    
-                    toast({
-                        title: 'Import Successful',
-                        description: `Your data has been restored. The page will now reload.`,
-                    });
-
-                    setTimeout(() => {
-                      window.location.reload();
-                    }, 1500);
-
-                } else {
-                     throw new Error("Invalid backup format.");
-                }
-            } catch (error) {
-                 toast({
-                    variant: 'destructive',
-                    title: 'Import Failed',
-                    description: error instanceof Error ? error.message : 'The selected file is not a valid backup file.',
-                });
-            } finally {
-                // Reset file input
-                if(fileInputRef.current) {
-                    fileInputRef.current.value = '';
-                }
-            }
-        };
-        reader.readAsText(file);
-    };
-
     const handleAiImport = async () => {
         if (!importText.trim()) {
             toast({ variant: 'destructive', title: 'Error', description: 'Please enter a description of your schedule.' });
@@ -163,6 +78,7 @@ export function SettingsView() {
                 const newItems: ScheduleItem[] = result.schedule.map(item => ({
                     id: uuidv4(),
                     ...item,
+                    details: item.details,
                     color: generateColor(item.subject),
                 }));
                 setSchedule(prev => [...prev, ...newItems]);
@@ -244,7 +160,15 @@ export function SettingsView() {
 
     return (
         <div className="space-y-6 max-w-2xl mx-auto">
-            <Card>
+             <a href="#notification-settings-card" className="block cursor-pointer hover:shadow-lg transition-shadow rounded-lg">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Notifications</CardTitle>
+                        <CardDescription>Click to configure your notification preferences.</CardDescription>
+                    </CardHeader>
+                </Card>
+            </a>
+            <Card id="notification-settings-card">
                 <CardHeader>
                     <CardTitle>Notification Settings</CardTitle>
                     <CardDescription>Manage browser notifications for your schedule alerts.</CardDescription>
