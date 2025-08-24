@@ -181,7 +181,7 @@ export default function ExportPage() {
                         return (
                             <div 
                                 key={item.id} 
-                                className="p-1 text-center text-white rounded-md flex flex-col justify-center items-center m-px absolute w-full" 
+                                className="p-1 text-center text-white rounded-md flex flex-col justify-center items-center m-px absolute w-[calc(100%-2px)]" 
                                 style={{
                                     gridColumn: `${daysOfWeek.indexOf(item.day) + 1} / span 1`,
                                     top: `${topOffset}px`,
@@ -215,7 +215,7 @@ export default function ExportPage() {
       )}
 
        {/* Floating Action Button */}
-       <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end gap-4 print-hidden">
+       <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col items-end gap-4 print-hidden">
             <div className={cn("flex flex-col items-end gap-4", !isFabOpen && "hidden")}>
                 <div className="flex items-center gap-3">
                     <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Print Schedule</span>
