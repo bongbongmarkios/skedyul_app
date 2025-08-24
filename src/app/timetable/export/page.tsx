@@ -16,8 +16,8 @@ const timeSlots = [
   '07:00 AM', '07:30 AM', '08:00 AM', '08:30 AM', '09:00 AM', '09:30 AM',
   '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '12:30 PM',
   '01:00 PM', '01:30 PM', '02:00 PM', '02:30 PM', '03:00 PM', '03:30 PM',
-  '04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM', '06:00 PM', '06:30 PM',
-  '07:00 PM', '07:30 PM', '08:00 PM', '08:30 PM', '09:00 PM'
+  '04:00 PM', '04:30 PM', '05:00 PM', '05:30 PM',
+  '06:00 PM', '06:30 PM', '07:00 PM', '07:30 PM', '08:00 PM', '08:30 PM', '09:00 PM'
 ];
 
 const parseTime = (time: string) => {
@@ -160,7 +160,7 @@ export default function ExportPage() {
                 <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center sticky top-0 bg-white z-10 row-start-1">TIME</div>
                 {daysOfWeek.map((day, i) => <div key={day} className="font-bold p-1 border-r border-b border-black last:border-r-0 flex items-center justify-center sticky top-0 bg-white z-10 row-start-1" style={{gridColumnStart: i + 2}}>{day.toUpperCase()}</div>)}
 
-                <div className="col-start-1 row-start-2 row-span-29 flex flex-col">
+                <div className="col-start-1 row-start-2 row-span-full flex flex-col">
                   {timeSlots.map((time, i) => (
                       <div key={time} className="text-center border-r border-b border-black flex items-center justify-center px-1" style={{ height: '25px' }}>
                       {time}
@@ -168,11 +168,13 @@ export default function ExportPage() {
                   ))}
                 </div>
                 
-                <div className="col-start-2 col-span-7 row-start-2 row-span-29 grid grid-cols-7 relative" style={{ gridTemplateRows: `repeat(${timeSlots.length}, 25px)` }}>
+                <div className="col-start-2 col-span-7 row-start-2 row-span-full grid grid-cols-7 relative" style={{ gridTemplateRows: `repeat(${timeSlots.length}, 25px)` }}>
+                    {/* Background grid lines */}
                     {Array.from({length: timeSlots.length * 7}).map((_, i) => (
                          <div key={i} className="border-r border-b border-black/20 last:border-r-0"></div>
                     ))}
                     
+                    {/* Schedule Items */}
                     {schedule.filter(item => !item.date).map(item => {
                         const start = parseTime(item.startTime);
                         const topOffset = ((start - (7 * 60)) / 30) * 25;
