@@ -6,7 +6,7 @@ import useLocalStorage from '@/hooks/use-local-storage';
 import { TeacherItem, ScheduleItem } from '@/lib/types';
 import { TeacherView } from '@/components/teachers/teacher-view';
 import { Button } from '@/components/ui/button';
-import { Plus, UserPlus } from 'lucide-react';
+import { Plus, UserPlus, Download } from 'lucide-react';
 import { AddTeacherDialog } from '@/components/teachers/add-teacher-dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useRouter } from 'next/navigation';
@@ -50,46 +50,37 @@ export default function TeachersPage({ params, searchParams }: { params: any, se
     setIsAlertOpen(false);
   };
 
-  const handleImportFromSchedule = () => {
-    const teachersFromSchedule = schedule
-      .map(item => item.teacher)
-      .filter((name): name is string => !!name && name.trim() !== '');
-
-    const uniqueTeacherNames = [...new Set(teachersFromSchedule)];
-
-    let newTeachersAdded = 0;
-    const newTeacherList = [...teachers];
-
-    uniqueTeacherNames.forEach(name => {
-      const teacherExists = newTeacherList.some(
-        t => t.name.toLowerCase() === name.toLowerCase()
-      );
-
-      if (!teacherExists) {
-        newTeachersAdded++;
-        newTeacherList.push({
-          id: uuidv4(),
-          name: name,
-          room: 'N/A',
-          email: '',
-          phone: '',
-          avatarUrl: null,
-        });
-      }
-    });
-
-    if (newTeachersAdded > 0) {
-      setTeachers(newTeacherList);
+  const handleExportTeachers = () => {
+    if (teachers.length === 0) {
       toast({
-        title: 'Import Successful',
-        description: `${newTeachersAdded} new teacher(s) imported from your schedule.`,
+        title: 'No Teachers to Export',
+        description: 'Your teachers list is empty.',
       });
-    } else {
-      toast({
-        title: 'No New Teachers Found',
-        description: 'All teachers in your schedule are already in your list.',
-      });
+      return;
     }
+
+    const headers = ['Name', 'Room', 'Email', 'Phone'];
+    const csvContent = [
+      headers.join(','),
+      ...teachers.map(t => [t.name, t.room, t.email || '', t.phone || ''].join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.href) {
+      URL.revokeObjectURL(link.href);
+    }
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.setAttribute('download', 'teachers-export.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast({
+      title: 'Export Successful',
+      description: 'Your teachers list has been downloaded as a CSV file.',
+    });
   };
   
   return (
@@ -105,9 +96,9 @@ export default function TeachersPage({ params, searchParams }: { params: any, se
             <ChevronLeft className="w-6 h-6" />
         </Button>
         <h1 className="text-xl font-bold font-headline absolute left-1/2 -translate-x-1/2">Teachers</h1>
-        <Button variant="outline" size="icon" onClick={handleImportFromSchedule}>
-            <UserPlus className="h-4 w-4" />
-            <span className="sr-only">Import from Schedule</span>
+        <Button variant="outline" size="icon" onClick={handleExportTeachers}>
+            <Download className="h-4 w-4" />
+            <span className="sr-only">Export Teachers</span>
         </Button>
       </header>
       <main className="flex-1 p-4 overflow-auto">
