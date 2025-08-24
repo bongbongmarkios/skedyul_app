@@ -7,9 +7,10 @@ import { ScheduleItem, daysOfWeek } from '@/lib/types';
 import { UserProfile } from '@/app/profile/page';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Printer, Download } from 'lucide-react';
+import { Printer, Download, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { useSearchParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 const timeSlots = [
   '07:00 AM', '07:30 AM', '08:00 AM', '08:30 AM', '09:00 AM', '09:30 AM',
@@ -37,15 +38,11 @@ export default function ExportPage() {
     location: 'San Francisco, CA',
   });
   const [isClient, setIsClient] = useState(false);
+  const [isFabOpen, setIsFabOpen] = useState(false);
   const searchParams = useSearchParams();
 
   useEffect(() => {
     setIsClient(true);
-    // Automatically trigger print dialog when component mounts on the client
-    if (typeof window !== 'undefined') {
-        const timer = setTimeout(() => window.print(), 500);
-        return () => clearTimeout(timer);
-    }
   }, []);
 
   const uniqueSubjects = useMemo(() => {
@@ -81,6 +78,11 @@ export default function ExportPage() {
 
   if (!isClient) {
     return <div className="p-8 text-center">Loading preview...</div>;
+  }
+  
+  const handlePrint = () => {
+    window.print();
+    setIsFabOpen(false);
   }
 
   return (
@@ -155,27 +157,23 @@ export default function ExportPage() {
                 className="grid grid-cols-[auto_repeat(7,1fr)] text-xs"
                 style={{ gridTemplateRows: `auto repeat(${timeSlots.length}, 25px)` }}
             >
-                {/* Header */}
                 <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center sticky top-0 bg-white z-10 row-start-1">TIME</div>
                 {daysOfWeek.map((day, i) => <div key={day} className="font-bold p-1 border-r border-b border-black last:border-r-0 flex items-center justify-center sticky top-0 bg-white z-10 row-start-1" style={{gridColumnStart: i + 2}}>{day.toUpperCase()}</div>)}
 
-                {/* Time Slots */}
-                {timeSlots.map((time, i) => (
-                    <div key={time} className="text-center border-r border-b border-black flex items-center justify-center px-1" style={{ gridRow: i + 2, gridColumn: 1 }}>
-                    {time}
-                    </div>
-                ))}
+                <div className="col-start-1 row-start-2 row-span-29 flex flex-col">
+                  {timeSlots.map((time, i) => (
+                      <div key={time} className="text-center border-r border-b border-black flex items-center justify-center px-1" style={{ height: '25px' }}>
+                      {time}
+                      </div>
+                  ))}
+                </div>
                 
-                {/* Background Grid Cells & Schedule Items */}
-                <div className="col-start-2 col-span-7 row-start-2 row-span-29 grid grid-cols-7" style={{ gridTemplateRows: `repeat(${timeSlots.length}, 25px)` }}>
+                <div className="col-start-2 col-span-7 row-start-2 row-span-29 grid grid-cols-7 relative" style={{ gridTemplateRows: `repeat(${timeSlots.length}, 25px)` }}>
                     {Array.from({length: timeSlots.length * 7}).map((_, i) => (
                          <div key={i} className="border-r border-b border-black/20 last:border-r-0"></div>
                     ))}
                     
                     {schedule.filter(item => !item.date).map(item => {
-                        const pos = getGridPosition(item);
-                        if (!pos.gridColumnStart) return null;
-                        
                         const start = parseTime(item.startTime);
                         const topOffset = ((start - (7 * 60)) / 30) * 25;
                         const height = ((parseTime(item.endTime) - start) / 30) * 25;
@@ -207,6 +205,55 @@ export default function ExportPage() {
             <p>Printed by 2025-S00008/{format(new Date(), 'MM/dd/yyyy/hh:mm a')}</p>
         </footer>
       </div>
+
+       {/* Overlay */}
+      {isFabOpen && (
+        <div 
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 print-hidden" 
+          onClick={() => setIsFabOpen(false)}
+        />
+      )}
+
+       {/* Floating Action Button */}
+       <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end gap-4 print-hidden">
+            <div className={cn("flex flex-col items-end gap-4", !isFabOpen && "hidden")}>
+                <div className="flex items-center gap-3">
+                    <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Print Schedule</span>
+                    <Button
+                        onClick={handlePrint}
+                        className="h-12 w-12 rounded-full shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground"
+                        size="icon"
+                        aria-label="Print"
+                        title="Print"
+                    >
+                        <Printer className="h-5 w-5" />
+                    </Button>
+                </div>
+                 <div className="flex items-center gap-3">
+                    <span className="bg-card text-card-foreground rounded-md px-3 py-2 text-sm font-medium shadow-lg">Download PDF</span>
+                    <Button
+                        onClick={handlePrint}
+                        className="h-12 w-12 rounded-full shadow-lg bg-primary hover:bg-primary/90 text-primary-foreground"
+                        size="icon"
+                        aria-label="Download PDF"
+                        title="Download PDF"
+                    >
+                        <Download className="h-5 w-5" />
+                    </Button>
+                </div>
+            </div>
+            <Button
+                onClick={() => setIsFabOpen(!isFabOpen)}
+                className={cn(
+                    "h-14 w-14 rounded-full shadow-lg transition-transform duration-300 bg-primary hover:bg-primary/90 text-primary-foreground",
+                    isFabOpen && "rotate-45"
+                )}
+                size="icon"
+                aria-label="Toggle Export Options"
+            >
+                <Plus className="h-6 w-6" />
+            </Button>
+        </div>
     </div>
   );
 }
