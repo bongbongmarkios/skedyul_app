@@ -42,11 +42,11 @@ export default function ExportPage() {
   useEffect(() => {
     setIsClient(true);
     // Automatically trigger print dialog when component mounts on the client
-    if (searchParams.get('action') === 'print' || searchParams.get('action') === 'download') {
+    if (typeof window !== 'undefined') {
         const timer = setTimeout(() => window.print(), 500);
         return () => clearTimeout(timer);
     }
-  }, [searchParams]);
+  }, []);
 
   const uniqueSubjects = useMemo(() => {
     if (!isClient) return [];
@@ -152,48 +152,42 @@ export default function ExportPage() {
 
         <div className="border-2 border-black relative">
             <div 
-                className="grid grid-cols-[auto_repeat(7,1fr)] grid-rows-[auto] text-xs"
+                className="grid grid-cols-[auto_repeat(7,1fr)] text-xs"
+                style={{ gridTemplateRows: `auto repeat(${timeSlots.length}, 25px)` }}
             >
                 {/* Header */}
-                <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center sticky top-0 bg-white z-10">TIME</div>
-                {daysOfWeek.map(day => <div key={day} className="font-bold p-1 border-r border-b border-black last:border-r-0 flex items-center justify-center sticky top-0 bg-white z-10">{day.toUpperCase()}</div>)}
+                <div className="font-bold p-1 border-r border-b border-black flex items-center justify-center sticky top-0 bg-white z-10 row-start-1">TIME</div>
+                {daysOfWeek.map((day, i) => <div key={day} className="font-bold p-1 border-r border-b border-black last:border-r-0 flex items-center justify-center sticky top-0 bg-white z-10 row-start-1" style={{gridColumnStart: i + 2}}>{day.toUpperCase()}</div>)}
 
-                {/* Time Slots & Grid */}
-                <div className="col-start-1 col-span-1 row-start-2 row-span-29">
-                    {timeSlots.map((time) => (
-                      <div key={time} className="h-[25px] text-center border-r border-b border-black flex items-center justify-center px-1">
-                        {time}
-                      </div>
-                    ))}
-                </div>
+                {/* Time Slots */}
+                {timeSlots.map((time, i) => (
+                    <div key={time} className="text-center border-r border-b border-black flex items-center justify-center px-1" style={{ gridRow: i + 2, gridColumn: 1 }}>
+                    {time}
+                    </div>
+                ))}
                 
-                <div className="col-start-2 col-span-7 row-start-2 row-span-29 grid grid-cols-7 grid-rows-29 relative">
-                    {/* Background Grid Cells */}
-                    {Array.from({length: 29 * 7}).map((_, i) => {
-                        const row = Math.floor(i / 7) + 1;
-                        const col = (i % 7) + 1;
-                        return <div key={i} style={{gridRow: row, gridColumn: col}} className="border-r border-b border-black/20 last:border-r-0"></div>
-                    })}
-
-                    {/* Schedule Items */}
+                {/* Background Grid Cells & Schedule Items */}
+                <div className="col-start-2 col-span-7 row-start-2 row-span-29 grid grid-cols-7" style={{ gridTemplateRows: `repeat(${timeSlots.length}, 25px)` }}>
+                    {Array.from({length: timeSlots.length * 7}).map((_, i) => (
+                         <div key={i} className="border-r border-b border-black/20 last:border-r-0"></div>
+                    ))}
+                    
                     {schedule.filter(item => !item.date).map(item => {
                         const pos = getGridPosition(item);
                         if (!pos.gridColumnStart) return null;
                         
-                        const adjustedPos = {
-                            gridColumn: `${pos.gridColumnStart - 1} / span 1`,
-                            gridRow: `${pos.gridRowStart - 1} / span ${pos.gridRowEnd - pos.gridRowStart}`
-                        };
+                        const start = parseTime(item.startTime);
+                        const topOffset = ((start - (7 * 60)) / 30) * 25;
+                        const height = ((parseTime(item.endTime) - start) / 30) * 25;
 
                         return (
                             <div 
                                 key={item.id} 
                                 className="p-1 text-center text-white rounded-md flex flex-col justify-center items-center m-px absolute w-full" 
                                 style={{
-                                    ...adjustedPos,
-                                    height: `calc(${(pos.gridRowEnd - pos.gridRowStart) * 25}px - 2px)`,
-                                    top: `${(pos.gridRowStart - 2) * 25}px`,
-                                    left: 0,
+                                    gridColumn: `${daysOfWeek.indexOf(item.day) + 1} / span 1`,
+                                    top: `${topOffset}px`,
+                                    height: `${height - 2}px`,
                                     backgroundColor: item.color, 
                                     fontSize: '10px', 
                                     lineHeight: '1.2' 
@@ -215,5 +209,4 @@ export default function ExportPage() {
       </div>
     </div>
   );
-
-    
+}
