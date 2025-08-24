@@ -17,10 +17,9 @@ export default function TimetablePage({ params, searchParams }: { params: any, s
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="outline" asChild>
+              <Button variant="outline" size="icon" asChild>
                 <Link href="/timetable/export">
-                  <Upload className="mr-2 h-4 w-4" />
-                  Export
+                  <Upload className="h-4 w-4" />
                 </Link>
               </Button>
             </TooltipTrigger>
